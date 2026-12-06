@@ -74,6 +74,15 @@
     border-radius: 8px;
   }
 </style>
+<script>
+var _hmt = _hmt || [];
+(function() {
+  var hm = document.createElement("script");
+  hm.src = "https://hm.baidu.com/hm.js?beedcc86b0aa658120635753b1d900a1";
+  var s = document.getElementsByTagName("script")[0];
+  s.parentNode.insertBefore(hm, s);
+})();
+</script>
 </head>
 <body>
   <header>
@@ -112,6 +121,7 @@
           var lb = document.getElementById('lightbox');
           document.getElementById('lightbox-img').src = it.src;
           lb.classList.add('open');
+          if (window._hmt) { window._hmt.push(['_trackEvent', 'photo', 'open', it.src]); }
         };
         var meta = document.createElement('div');
         meta.className = 'meta';
