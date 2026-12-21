@@ -150,6 +150,53 @@ h1 .g{color:var(--gold);text-shadow:0 3px 0 #7a4a00,0 6px 0 rgba(90,55,0,.5),0 0
 #hint{position:absolute;bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 14px);
   left:0;right:0;text-align:center;font-size:12.5px;color:#7e90c9;z-index:4;pointer-events:none;display:none}
 @media (hover:hover) and (pointer:fine){ #hint.on{display:block} }
+/* ---------- 看视频复活 ---------- */
+#videoScreen{padding:0;background:#000;z-index:20;justify-content:flex-start}
+#reviveVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;pointer-events:none}
+#videoTop{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;gap:8px;
+  padding:calc(env(safe-area-inset-top,0px) + 12px) 14px 26px;
+  background:linear-gradient(180deg,rgba(0,0,0,.72),rgba(0,0,0,0));pointer-events:none}
+#videoTop .vtitle{font-family:"Yuanti SC",sans-serif;font-size:18px;letter-spacing:2px;color:#fff;
+  text-shadow:0 1px 8px rgba(0,0,0,.9)}
+#videoTop .sp{flex:1}
+#countPill{background:rgba(10,13,36,.78);border:1px solid var(--line);border-radius:999px;
+  padding:7px 15px;font-weight:700;font-size:14.5px;color:#ffe9a8;white-space:nowrap;
+  font-variant-numeric:tabular-nums;backdrop-filter:blur(6px)}
+#countPill.ready{color:#8fe8d0;border-color:rgba(143,232,208,.6)}
+#videoMute{pointer-events:auto}
+#videoBar{position:absolute;left:0;right:0;top:0;height:4px;z-index:4;background:rgba(255,255,255,.16)}
+#videoBarFill{height:100%;width:0%;background:linear-gradient(90deg,var(--gold2),var(--gold));
+  box-shadow:0 0 10px rgba(255,200,70,.8);transition:width .25s linear}
+#videoBarFill.ready{background:linear-gradient(90deg,#2ec48f,#8fe8d0)}
+#videoBottom{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;flex-direction:column;
+  align-items:center;gap:12px;
+  padding:44px 22px calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 26px);
+  background:linear-gradient(0deg,rgba(0,0,0,.78),rgba(0,0,0,0))}
+#videoHint{font-size:13px;color:#c3cffb;text-shadow:0 1px 8px #000;letter-spacing:1px;text-align:center;line-height:1.6}
+#continueBtn{display:none;font-size:24px;padding:13px 46px 15px}
+#continueBtn.show{display:block;animation:continueIn .5s cubic-bezier(.2,1.5,.4,1),continuePulse 1.6s ease-in-out .5s infinite}
+@keyframes continueIn{from{opacity:0;transform:translateY(34px) scale(.85)}}
+@keyframes continuePulse{50%{box-shadow:0 8px 40px rgba(240,170,40,.95), inset 0 -4px 8px rgba(150,90,0,.35)}}
+#videoGiveUp{font-size:13px;color:#93a5dd;background:none;border:none;cursor:pointer;
+  padding:8px 14px;text-decoration:underline;text-underline-offset:3px;font:inherit;font-size:13px}
+#videoMsg{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;
+  justify-content:center;gap:14px;padding:30px;text-align:center;background:rgba(6,8,26,.92)}
+#videoMsg.show{display:flex}
+#videoMsg .mt{font-family:"Yuanti SC",sans-serif;font-size:24px;letter-spacing:2px;color:#fff}
+#videoMsg .ms{font-size:14px;color:#a9b8ea;line-height:1.7;max-width:300px}
+#videoMsg .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+#videoLoading{position:absolute;inset:0;z-index:2;display:none;align-items:center;justify-content:center;
+  pointer-events:none;font-size:15px;color:#c3cffb;letter-spacing:2px;text-shadow:0 1px 8px #000}
+#videoLoading.show{display:flex}
+#videoLoading span{animation:loadPulse 1.2s ease-in-out infinite}
+@keyframes loadPulse{50%{opacity:.35}}
+.revive-note{font-size:12.5px;color:#93a5dd;margin-top:2px;line-height:1.6}
+.revive-note b{color:var(--gold)}
+.card .stack{display:flex;flex-direction:column;gap:10px;margin-top:14px;align-items:center;width:100%}
+#reviveBtn{font-size:22px;padding:12px 40px 14px;min-height:56px;width:100%;max-width:280px}
+.card .stack .row{margin-top:0}
+.card .stack .ghostbtn{padding:11px 19px}
+@media (prefers-reduced-motion:reduce){ #continueBtn.show{animation:none} }
 @media (prefers-reduced-motion:reduce){ .card{animation:none} #banner.show{animation-duration:.01s} }
 </style>
 </head>
@@ -179,16 +226,16 @@ h1 .g{color:var(--gold);text-shadow:0 3px 0 #7a4a00,0 6px 0 rgba(90,55,0,.5),0 0
 
   <div class="overlay" id="startScreen">
     <h1>Pou 与二黑<br>攒<span class="g">金豆</span></h1>
-    <p class="tagline">月亮出来了，金豆从屋顶一路撒到银河<br>选一只猫带队，另一只跟在后面护着你</p>
+    <p class="tagline">月亮出来了，金豆从屋顶一路撒到银河<br>选一只猫出发，掉下去还能看视频复活接着爬</p>
     <div class="startBottom">
-      <div class="catsel" role="radiogroup" aria-label="选带队的猫">
-        <button class="catcard sel" id="selPou" role="radio" aria-checked="true"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M10 22 L7 4 L24 12 Z" fill="#37241a"/><path d="M50 22 L53 4 L36 12 Z" fill="#37241a"/><path d="M12 18 L10 9 L20 13 Z" fill="#e8a0a0"/><path d="M48 18 L50 9 L40 13 Z" fill="#e8a0a0"/><ellipse cx="30" cy="33" rx="21" ry="19" fill="#f6e7cd"/><ellipse cx="30" cy="36" rx="13" ry="12" fill="#4b3226"/><ellipse cx="23" cy="32" rx="3.6" ry="4.4" fill="#2f8fe0"/><ellipse cx="37" cy="32" rx="3.6" ry="4.4" fill="#2f8fe0"/><ellipse cx="23" cy="32" rx="1.5" ry="3" fill="#0a1428"/><ellipse cx="37" cy="32" rx="1.5" ry="3" fill="#0a1428"/><circle cx="21.8" cy="30" r="1.2" fill="#fff"/><circle cx="35.8" cy="30" r="1.2" fill="#fff"/><path d="M27 41 h6 l-3 3.4 z" fill="#e8877f"/></svg><span style="margin:0"><b>Pou<i>暹罗猫</i></b><span>跑得快，跳得高</span><span class="pick">✓ 带队中</span></span></button>
-        <button class="catcard" id="selErhei" role="radio" aria-checked="false"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M10 22 L7 4 L24 12 Z" fill="#1b1d26"/><path d="M50 22 L53 4 L36 12 Z" fill="#1b1d26"/><path d="M12 18 L10 9 L20 13 Z" fill="#e8a0a0"/><path d="M48 18 L50 9 L40 13 Z" fill="#e8a0a0"/><ellipse cx="30" cy="33" rx="21" ry="19" fill="#fbfbf7"/><path d="M30 14 a21 19 0 0 1 19 13 c-6 3-12 1-15-3 c-3-4-4-7-4-10 z" fill="#22242e"/><ellipse cx="16" cy="44" rx="6" ry="5" fill="#22242e"/><ellipse cx="23" cy="32" rx="3.6" ry="4.4" fill="#e8a33d"/><ellipse cx="37" cy="32" rx="3.6" ry="4.4" fill="#e8a33d"/><ellipse cx="23" cy="32" rx="1.5" ry="3" fill="#181006"/><ellipse cx="37" cy="32" rx="1.5" ry="3" fill="#181006"/><circle cx="21.8" cy="30" r="1.2" fill="#fff"/><circle cx="35.8" cy="30" r="1.2" fill="#fff"/><path d="M27 41 h6 l-3 3.4 z" fill="#e8877f"/></svg><span style="margin:0"><b>二黑<i>奶牛猫</i></b><span>吸豆范围大，开局带护盾</span><span class="pick">✓ 带队中</span></span></button>
+      <div class="catsel" role="radiogroup" aria-label="选一只猫出发">
+        <button class="catcard sel" id="selPou" role="radio" aria-checked="true"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M10 22 L7 4 L24 12 Z" fill="#37241a"/><path d="M50 22 L53 4 L36 12 Z" fill="#37241a"/><path d="M12 18 L10 9 L20 13 Z" fill="#e8a0a0"/><path d="M48 18 L50 9 L40 13 Z" fill="#e8a0a0"/><ellipse cx="30" cy="33" rx="21" ry="19" fill="#f6e7cd"/><ellipse cx="30" cy="36" rx="13" ry="12" fill="#4b3226"/><ellipse cx="23" cy="32" rx="3.6" ry="4.4" fill="#2f8fe0"/><ellipse cx="37" cy="32" rx="3.6" ry="4.4" fill="#2f8fe0"/><ellipse cx="23" cy="32" rx="1.5" ry="3" fill="#0a1428"/><ellipse cx="37" cy="32" rx="1.5" ry="3" fill="#0a1428"/><circle cx="21.8" cy="30" r="1.2" fill="#fff"/><circle cx="35.8" cy="30" r="1.2" fill="#fff"/><path d="M27 41 h6 l-3 3.4 z" fill="#e8877f"/></svg><span style="margin:0"><b>Pou<i>暹罗猫</i></b><span>跑得快，跳得高</span><span class="pick">✓ 就它了</span></span></button>
+        <button class="catcard" id="selErhei" role="radio" aria-checked="false"><svg viewBox="0 0 60 60" aria-hidden="true"><path d="M10 22 L7 4 L24 12 Z" fill="#1b1d26"/><path d="M50 22 L53 4 L36 12 Z" fill="#1b1d26"/><path d="M12 18 L10 9 L20 13 Z" fill="#e8a0a0"/><path d="M48 18 L50 9 L40 13 Z" fill="#e8a0a0"/><ellipse cx="30" cy="33" rx="21" ry="19" fill="#fbfbf7"/><path d="M30 14 a21 19 0 0 1 19 13 c-6 3-12 1-15-3 c-3-4-4-7-4-10 z" fill="#22242e"/><ellipse cx="16" cy="44" rx="6" ry="5" fill="#22242e"/><ellipse cx="23" cy="32" rx="3.6" ry="4.4" fill="#e8a33d"/><ellipse cx="37" cy="32" rx="3.6" ry="4.4" fill="#e8a33d"/><ellipse cx="23" cy="32" rx="1.5" ry="3" fill="#181006"/><ellipse cx="37" cy="32" rx="1.5" ry="3" fill="#181006"/><circle cx="21.8" cy="30" r="1.2" fill="#fff"/><circle cx="35.8" cy="30" r="1.2" fill="#fff"/><path d="M27 41 h6 l-3 3.4 z" fill="#e8877f"/></svg><span style="margin:0"><b>二黑<i>奶牛猫</i></b><span>吸豆范围大，开局带护盾</span><span class="pick">✓ 就它了</span></span></button>
       </div>
       <div class="howto">
         <span><b>左右</b> 挪步</span><span><b>跳</b> 连按二段跳</span><span>🧲 磁铁吸豆</span>
         <span>🛡 护盾挡乌鸦</span><span>🔔 金铃下金豆雨</span><span>☄ 流星留金豆轨迹</span>
-        <span>弹簧冲天</span><span>踩乌鸦连击翻倍</span><span>掉下去伙伴会捞你</span>
+        <span>弹簧冲天</span><span>踩乌鸦连击翻倍</span><span>▶ 掉下去看视频复活</span>
       </div>
       <button class="bigbtn" id="startBtn">开始攒豆</button>
       <div id="bestLine"></div>
@@ -198,7 +245,7 @@ h1 .g{color:var(--gold);text-shadow:0 3px 0 #7a4a00,0 6px 0 rgba(90,55,0,.5),0 0
   <div class="overlay dim hide" id="pauseScreen">
     <div class="card">
       <h2>歇一会儿</h2>
-      <p class="sub" id="pauseSub">Pou 和二黑在屋顶上舔爪子，金豆跑不了。</p>
+      <p class="sub" id="pauseSub">猫在屋顶上舔爪子，金豆跑不了。</p>
       <div class="row">
         <button class="bigbtn" id="resumeBtn">接着爬</button>
         <button class="ghostbtn" id="restartBtn1">重新开始</button>
@@ -226,8 +273,39 @@ h1 .g{color:var(--gold);text-shadow:0 3px 0 #7a4a00,0 6px 0 rgba(90,55,0,.5),0 0
         <div><b id="stScore">0</b><span>分数</span></div>
       </div>
       <div id="newBest">✦ 新纪录 ✦</div>
+      <div class="stack">
+        <button class="bigbtn" id="reviveBtn">▶ 看视频复活</button>
+        <div class="revive-note" id="reviveNote">看满 <b>20 秒</b>就能继续，高度和金豆都保留<br>不点也行，看完整个视频会自动复活</div>
+        <div class="row">
+          <button class="ghostbtn" id="againBtn">跳过，重新开始</button>
+          <button class="ghostbtn" id="switchCatBtn">换只猫</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="overlay hide" id="videoScreen">
+    <video id="reviveVideo" playsinline webkit-playsinline preload="auto" disablepictureinpicture
+      controlslist="nodownload nofullscreen noremoteplayback"></video>
+    <div id="videoBar"><div id="videoBarFill"></div></div>
+    <div id="videoLoading"><span>视频加载中…</span></div>
+    <div id="videoTop">
+      <span class="vtitle">看视频复活</span>
+      <span class="sp"></span>
+      <span id="countPill">再看 20 秒可复活</span>
+      <button class="iconbtn" id="videoMute" aria-label="视频声音开关">♪</button>
+    </div>
+    <div id="videoBottom">
+      <button class="bigbtn" id="continueBtn">继续游戏 ▶</button>
+      <div id="videoHint">看满 20 秒，这里会弹出继续游戏<br>不点也没关系，看完整个视频自动复活</div>
+      <button id="videoGiveUp">不复活了，重新开始</button>
+    </div>
+    <div id="videoMsg">
+      <div class="mt" id="videoMsgTitle">视频没加载出来</div>
+      <div class="ms" id="videoMsgSub">可能是网络不稳。不能让你卡在这儿——可以直接复活接着爬，或者重新开始。</div>
       <div class="row">
-        <button class="bigbtn" id="againBtn">再攒一罐</button>
+        <button class="bigbtn" id="videoRetryBtn" style="font-size:19px;padding:10px 28px 12px;min-height:50px">再试一次</button>
+        <button class="ghostbtn" id="videoFreeBtn">直接复活</button>
+        <button class="ghostbtn" id="videoRestartBtn">重新开始</button>
       </div>
     </div>
   </div>
@@ -297,10 +375,8 @@ var cat,plats,beans,crows,parts,pops,camY,genY,lastPlatX,platCount,runTime,shake
 var beanCount,maxH,combo,comboT,mileIdx,best=null,jarIn;
 var hero='pou',partner=null,trail=[],powers=[],meteors=[];
 var magnetT=0,shield=false,rainT=0,rainSpawnT=0,meteorT=13;
-var crowCombo=0,crowComboT=0,rescueT=0,rescueFlash=0,zoneNow=0;
+var crowCombo=0,crowComboT=0,scrollGrace=0,reviveCount=0,zoneNow=0;
 function heroName(){return hero==='pou'?'Pou':'二黑'}
-function palKind(){return hero==='pou'?'erhei':'pou'}
-function palName(){return hero==='pou'?'二黑':'Pou'}
 var input={left:false,right:false};
 var jumpBuf=0,coyote=0,jumpHeld=false;
 /* 七个场景:屋顶夜空→云海→月亮边→星星堆→极光夜→日出彩虹→银河深空 */
@@ -311,7 +387,7 @@ var ZONES=[
  {at:120,name:'星星堆里',sub:'踩着星晶往上爬',      top:[5,7,34],   mid:[20,16,66],  bot:[62,36,108]},
  {at:170,name:'极光夜',  sub:'绿光在头顶跳舞',      top:[4,20,42],  mid:[8,44,68],   bot:[22,74,86]},
  {at:230,name:'日出彩虹',sub:'天快亮了，金豆镀了层光',top:[76,86,154],mid:[214,132,122],bot:[252,184,112]},
- {at:310,name:'银河深空',sub:'这两只猫成精了',      top:[8,6,32],   mid:[32,14,68],  bot:[86,32,100]}];
+ {at:310,name:'银河深空',sub:'这只猫成精了',      top:[8,6,32],   mid:[32,14,68],  bot:[86,32,100]}];
 function zoneAt(h){var z=0;for(var i=0;i<ZONES.length;i++)if(h>=ZONES[i].at)z=i;return z}
 
 function reset(){
@@ -319,7 +395,7 @@ function reset(){
   plats=[];beans=[];crows=[];parts=[];pops=[];powers=[];meteors=[];trail=[];
   partner={x:LW/2-56,y:0,vx:0,vy:0,face:1,ground:true,jumps:0,sx:1,sy:1,run:0,blink:3,inv:0};
   magnetT=0;shield=(hero==='erhei');rainT=0;rainSpawnT=0;meteorT=rnd(11,16);
-  crowCombo=0;crowComboT=0;rescueT=0;rescueFlash=0;zoneNow=0;
+  crowCombo=0;crowComboT=0;scrollGrace=0;reviveCount=0;zoneNow=0;
   camY=-LH+262; platCount=0; runTime=0; shake=0; hitStop=0;
   beanCount=0;maxH=0;combo=0;comboT=0;mileIdx=0;jarIn=0;jumpBuf=0;coyote=0;
   plats.push({x:LW/2-115,y:0,w:230,type:'roof',seed:7,base:LW/2-115,ph:0,amp:0,sp:1,gone:0,shakeT:0,dx:0,zone:0,bounce:0});
@@ -388,8 +464,7 @@ function update(dt){
   shake=Math.max(0,shake-dt*3.2);
   jumpBuf-=dt;coyote-=dt;comboT-=dt;crowComboT-=dt;
   if(crowComboT<=0)crowCombo=0;
-  magnetT=Math.max(0,magnetT-dt);rescueT=Math.max(0,rescueT-dt);
-  rescueFlash=Math.max(0,rescueFlash-dt);
+  magnetT=Math.max(0,magnetT-dt);scrollGrace=Math.max(0,scrollGrace-dt);
   if(comboT<=0)combo=0;
   cat.inv=Math.max(0,cat.inv-dt);
   cat.blink-=dt; if(cat.blink<-.14)cat.blink=rnd(1.6,4);
@@ -453,7 +528,7 @@ function update(dt){
   cat.sy+=(1-cat.sy)*Math.min(1,dt*13);
 
   var h=Math.max(0,-cat.y/46);
-  var scroll=runTime<2.5?0:Math.min(74,Math.max(0,(maxH-14)*.55)+10);
+  var scroll=(runTime<2.5||scrollGrace>0)?0:Math.min(74,Math.max(0,(maxH-14)*.55)+10);
   camY-=scroll*dt;
   camY=Math.min(camY,cat.y-LH*.44);
   while(genY>camY-320)genPlat();
@@ -517,31 +592,8 @@ function update(dt){
     }
   });
   stepEvents(dt);
-  /* 伙伴跟跳:慢半拍复刻带队猫的路线 */
-  trail.push({t:runTime,x:cat.x,y:cat.y,face:cat.face,g:!!cat.ground,
-    vx:cat.vx,vy:cat.vy,sx:cat.sx,sy:cat.sy,run:cat.run});
-  while(trail.length&&trail[0].t<runTime-1.4)trail.shift();
-  var want=runTime-.62,snap=trail[0];
-  for(var ti=0;ti<trail.length;ti++){if(trail[ti].t<=want)snap=trail[ti];else break}
-  if(snap&&rescueFlash<=0){
-    partner.x=Math.max(16,Math.min(LW-16,snap.x-snap.face*56));
-    partner.y=snap.y;partner.face=snap.face;partner.ground=snap.g?true:null;
-    partner.vx=snap.vx;partner.vy=snap.vy;partner.sx=snap.sx;partner.sy=snap.sy;
-    partner.run=snap.run;
-  }
-  partner.blink-=dt;if(partner.blink<-.14)partner.blink=rnd(1.6,4);
   stepFx(dt);
-  if(cat.y>camY+LH+40){
-    if(rescueT<=0){ /* 伙伴救援 */
-      rescueT=30;rescueFlash=.9;cat.inv=Math.max(cat.inv,2);
-      cat.y=camY+LH-14;cat.vy=-1460;cat.cut=false;cat.jumps=1;cat.ground=null;
-      cat.sx=.74;cat.sy=1.3;partner.x=cat.x;partner.y=cat.y+26;partner.ground=null;
-      partner.face=cat.face;trail=[];
-      SFX.rescue();if(palKind()==='erhei')SFX.meow2();else SFX.meow();
-      burst(cat.x,cat.y+10,30,['#ffd35c','#fff3c4','#8fe8d0'],300,.9,250,4.4);
-      showBanner(palName()+' 把你捞回来啦!','下次可得等一会儿');updateHUD(true);
-    }else if(cat.y>camY+LH+80)gameOver();
-  }
+  if(cat.y>camY+LH+80)gameOver();
 }
 function stepEvents(dt){
   /* 金铃金豆雨 */
@@ -693,11 +745,10 @@ function draw(t){
     ctx.moveTo(selX-9,by);ctx.lineTo(selX+9,by);ctx.lineTo(selX,by+12);ctx.closePath();ctx.fill();
     drawCatEntity(t,cat,'pou',1.08);drawCatEntity(t,partner,'erhei',1.08);
     drawName(cat.x,-84,'Pou',hero==='pou');drawName(partner.x,-84,'二黑',hero==='erhei');
-  }else if(mode!=='over'){
+  }else if(mode==='play'||mode==='pause'){
     if(magnetT>0){ctx.save();ctx.globalAlpha=.35+.18*Math.sin(t*7);
       ctx.strokeStyle='#ff8a70';ctx.lineWidth=2.4;ctx.setLineDash([7,9]);ctx.lineDashOffset=-t*46;
       ctx.beginPath();ctx.arc(cat.x,cat.y-26,52+Math.sin(t*5)*5,0,6.29);ctx.stroke();ctx.restore()}
-    drawCatEntity(t,partner,palKind(),.94);
     drawCatEntity(t,cat,hero,1);
     if(shield){ctx.save();
       var sg=ctx.createRadialGradient(cat.x,cat.y-28,8,cat.x,cat.y-28,50);
@@ -707,7 +758,6 @@ function draw(t){
       ctx.strokeStyle='rgba(190,232,255,.9)';ctx.lineWidth=2;ctx.stroke();
       ctx.strokeStyle='rgba(255,255,255,.95)';ctx.lineWidth=3;ctx.lineCap='round';
       ctx.beginPath();ctx.arc(cat.x,cat.y-28,41,Math.PI*1.12,Math.PI*1.42);ctx.stroke();ctx.restore()}
-    drawName(partner.x,partner.y-78,palName(),false);
     drawName(cat.x,cat.y-84,heroName(),true);
   }
   parts.forEach(function(p){
@@ -1268,15 +1318,14 @@ function updateHUD(force){
   if(shield)pw.push('🛡');
   if(rainT>0)pw.push('🔔 金豆雨');
   if(crowCombo>1)pw.push('连踩×'+crowCombo);
-  pw.push(rescueT<=0?('🐾待命'):('🐾 '+Math.ceil(rescueT)+'s'));
   var pwS=pw.join('  ');
   var s=beanCount+'|'+Math.floor(maxH)+'|'+score()+'|'+pwS;
   if(s===hudCache&&!force)return;hudCache=s;
   $('beanNum').textContent=beanCount;
   $('heightNum').textContent=Math.floor(maxH);
   $('scoreNum').textContent=score();
-  $('whoLine').textContent=heroName()+' 带队 · '+ZONES[zoneNow].name;
-  var pp=$('powerPill');pp.textContent=pwS;pp.style.display='flex';
+  $('whoLine').textContent=heroName()+' · '+ZONES[zoneNow].name;
+  var pp=$('powerPill');pp.textContent=pwS;pp.style.display=pwS?'flex':'none';
 }
 function pulsePill(){var p=$('beanPill');p.classList.remove('pop');void p.offsetWidth;p.classList.add('pop')}
 function showBanner(a,b){var el=$('banner');
@@ -1287,6 +1336,7 @@ function setMode(m){
   $('startScreen').classList.toggle('hide',m!=='start');
   $('pauseScreen').classList.toggle('hide',m!=='pause');
   $('overScreen').classList.toggle('hide',m!=='over');
+  $('videoScreen').classList.toggle('hide',m!=='video');
   var inGame=(m==='play'||m==='pause');
   $('hud').classList.toggle('on',inGame);
   $('scoreLine').classList.toggle('on',inGame);
@@ -1303,7 +1353,8 @@ function selectHero(k){
 }
 function startGame(){audio();reset();setMode('play');
   if(hero==='erhei')SFX.meow2();else SFX.meow();
-  showBanner(heroName()+' 出发!',palName()+' 跟在后面护着你')}
+  $('pauseSub').textContent=heroName()+' 在屋顶上舔爪子，金豆跑不了。';
+  showBanner(heroName()+' 出发!',hero==='pou'?'跑得快，跳得高':'吸豆范围大，护盾已戴好')}
 var overAt=0;
 function gameOver(){
   if(mode!=='play')return;
@@ -1316,8 +1367,9 @@ function gameOver(){
   $('newBest').style.display=(isBest&&sc>0)?'block':'none';
   $('overTitle').textContent=beanCount>=80?'金罐都要溢出来了':beanCount>=40?'攒了满满一罐':
     beanCount>=15?'今晚收获不错':'今晚先攒到这儿';
-  $('overSub').textContent=heroName()+' 带队、'+palName()+' 跟跳，一起爬到 '+Math.floor(maxH)+' 米的'+
-    ZONES[zoneNow].name+(jarIn?'，还抱回 '+jarIn+' 只金罐':'')+'。两只猫打了个哈欠，明晚接着攒。';
+  $('overSub').textContent=heroName()+' 爬到 '+Math.floor(maxH)+' 米的'+
+    ZONES[zoneNow].name+(jarIn?'，抱回 '+jarIn+' 只金罐':'')+
+    (reviveCount?'，这局已经复活过 '+reviveCount+' 次':'')+'。想接着爬，还是今晚先到这儿？';
   $('bestLine').innerHTML=best?'今晚最高 <b>'+best.score+'</b> 分 · '+best.beans+' 颗金豆 · '+best.h+' 米':'';
   setMode('over');
   var fill=$('jarFill');fill.style.height='0%';
@@ -1336,7 +1388,163 @@ $('pauseBtn').addEventListener('click',function(){if(mode==='play')setMode('paus
 $('muteBtn').addEventListener('click',function(){muted=!muted;
   $('muteBtn').textContent=muted?'✕':'♪';$('muteBtn').style.opacity=muted?.55:1});
 document.addEventListener('visibilitychange',function(){
-  if(document.hidden&&mode==='play')setMode('pause')});
+  if(document.hidden&&mode==='play')setMode('pause');
+  if(!document.hidden&&mode==='video'&&!videoFailed){
+    var v=$('reviveVideo');
+    if(v.paused&&!v.ended&&v.getAttribute('src')){var pr=v.play();if(pr&&pr.catch)pr.catch(function(){})}
+  }});
+
+
+/* ---------------- 看视频复活 ----------------
+   四个视频洗牌轮换:一轮四个全播完才重新洗牌,换轮时也不和上一条撞上。
+   看满 20 秒弹出继续游戏;不点就接着播,播完自动复活。次数不限。 */
+var VIDEOS=[
+ 'https://ttbcy.github.io/game-videos/v1.mp4',
+ 'https://ttbcy.github.io/game-videos/v2.mp4',
+ 'https://ttbcy.github.io/game-videos/v3.mp4',
+ 'https://ttbcy.github.io/game-videos/v4.mp4'];
+var REVIVE_AT=20;
+var videoBag=[],lastVideo=-1,currentVideo=-1,videoMuted=false;
+var videoTimer=null,videoLoadTimer=null,videoReady=false,videoFailed=false,videoMsgMode='error';
+var lastVideoTime=0;
+function nextVideo(){
+  if(!videoBag.length){
+    videoBag=[0,1,2,3];
+    for(var i=videoBag.length-1;i>0;i--){
+      var j=Math.floor(Math.random()*(i+1)),t=videoBag[i];videoBag[i]=videoBag[j];videoBag[j]=t;
+    }
+    if(videoBag[0]===lastVideo){var t2=videoBag[0];videoBag[0]=videoBag[3];videoBag[3]=t2}
+  }
+  currentVideo=videoBag.shift();lastVideo=currentVideo;return currentVideo;
+}
+function stopVideo(){
+  clearInterval(videoTimer);clearTimeout(videoLoadTimer);
+  videoTimer=null;videoLoadTimer=null;
+  var v=$('reviveVideo');
+  try{v.pause()}catch(e){}
+  v.removeAttribute('src');try{v.load()}catch(e){}
+  $('continueBtn').classList.remove('show');
+  $('videoMsg').classList.remove('show');
+  $('videoLoading').classList.remove('show');
+}
+function startReviveVideo(){
+  var idx=nextVideo();
+  videoFailed=false;videoReady=false;lastVideoTime=0;
+  setMode('video');
+  $('videoMsg').classList.remove('show');
+  $('continueBtn').classList.remove('show');
+  $('videoLoading').classList.add('show');
+  $('countPill').classList.remove('ready');
+  $('countPill').textContent='再看 '+REVIVE_AT+' 秒可复活';
+  var bar=$('videoBarFill');bar.classList.remove('ready');bar.style.width='0%';
+  $('videoHint').innerHTML='看满 20 秒，这里会弹出继续游戏<br>不点也没关系，看完整个视频自动复活';
+  var v=$('reviveVideo');
+  v.muted=videoMuted;v.src=VIDEOS[idx];v.load();
+  var pr=v.play();
+  if(pr&&pr.catch)pr.catch(function(){if(mode==='video'&&!videoFailed)showVideoTap()});
+  clearInterval(videoTimer);clearTimeout(videoLoadTimer);
+  videoTimer=setInterval(tickVideo,200);
+  videoLoadTimer=setTimeout(function(){
+    if(mode==='video'&&v.readyState<2)videoError();
+  },18000);
+}
+function tickVideo(){
+  if(mode!=='video'||videoFailed)return;
+  var v=$('reviveVideo'),t=v.currentTime||0;
+  /* 不许快进:播放时间跳跃超过正常推进就拉回来(也没有进度条可拖) */
+  if(t>lastVideoTime+1.6){try{v.currentTime=lastVideoTime}catch(e){}t=lastVideoTime}
+  else lastVideoTime=Math.max(lastVideoTime,t);
+  if(!videoReady){
+    $('videoBarFill').style.width=Math.min(100,t/REVIVE_AT*100)+'%';
+    if(t>=REVIVE_AT){
+      videoReady=true;
+      $('videoBarFill').classList.add('ready');
+      $('videoBarFill').style.width='100%';
+      $('countPill').classList.add('ready');
+      $('countPill').textContent='✓ 可以继续了';
+      $('continueBtn').classList.add('show');
+      $('videoHint').innerHTML='点继续游戏马上复活<br>想看完也行，视频播完会自动复活';
+      SFX.power();
+    }else{
+      $('countPill').textContent='再看 '+Math.ceil(REVIVE_AT-t)+' 秒可复活';
+    }
+  }
+}
+function videoError(){
+  if(mode!=='video')return;
+  videoFailed=true;videoMsgMode='error';
+  clearInterval(videoTimer);clearTimeout(videoLoadTimer);
+  $('videoLoading').classList.remove('show');
+  $('videoMsgTitle').textContent='视频没加载出来';
+  $('videoMsgSub').textContent='可能是网络不稳。不能让你卡在这儿——可以换个视频再试，也可以直接复活接着爬。';
+  $('videoRetryBtn').textContent='换个视频再试';
+  $('videoFreeBtn').style.display='';
+  $('videoMsg').classList.add('show');
+}
+function showVideoTap(){
+  videoMsgMode='tap';
+  $('videoLoading').classList.remove('show');
+  $('videoMsgTitle').textContent='点一下播放视频';
+  $('videoMsgSub').textContent='浏览器不让视频自己出声播放，你点一下就好。';
+  $('videoRetryBtn').textContent='▶ 播放视频';
+  $('videoFreeBtn').style.display='none';
+  $('videoMsg').classList.add('show');
+}
+function reviveCat(){
+  stopVideo();reviveCount++;
+  /* 在当前进度找一块稳当的平台落脚,找不到就垫一块 */
+  var bestP=null,bestScore=-1e9;
+  plats.forEach(function(p){
+    if(p.gone>0||(p.type!=='roof'&&p.type!=='ledge'))return;
+    var ry=p.y-camY;
+    if(ry<LH*.42||ry>LH*.82)return;
+    var sc=p.w-Math.abs(ry-LH*.64)*.35;
+    if(sc>bestScore){bestScore=sc;bestP=p}
+  });
+  if(!bestP){
+    bestP={x:LW/2-80,y:camY+LH*.64,w:160,type:'roof',seed:platCount*13+99,base:LW/2-80,
+      ph:0,amp:0,sp:1,gone:0,shakeT:0,dx:0,zone:zoneNow,bounce:0};
+    plats.push(bestP);
+  }
+  cat.x=bestP.x+bestP.w/2;cat.y=bestP.y;cat.vx=0;cat.vy=0;
+  cat.ground=bestP;cat.jumps=0;cat.cut=false;cat.inv=2.5;cat.sx=1;cat.sy=1;
+  combo=0;crowCombo=0;scrollGrace=3;jumpBuf=0;coyote=0;
+  input.left=false;input.right=false;jumpHeld=false;
+  crows=crows.filter(function(c){
+    return Math.hypot(c.x-cat.x,(c.yy||c.y)-cat.y)>280});
+  setMode('play');updateHUD(true);
+  SFX.rescue();if(hero==='erhei')SFX.meow2();else SFX.meow();
+  burst(cat.x,cat.y-20,34,['#ffd35c','#fff3c4','#8fe8d0'],300,.95,250,4.4);
+  showBanner(heroName()+' 复活啦!','在 '+Math.max(0,Math.floor(-cat.y/46))+' 米接着爬，金豆一颗没少');
+}
+$('reviveBtn').addEventListener('click',function(){audio();startReviveVideo()});
+$('continueBtn').addEventListener('click',function(){if(videoReady&&mode==='video')reviveCat()});
+$('videoGiveUp').addEventListener('click',function(){stopVideo();startGame()});
+$('videoRestartBtn').addEventListener('click',function(){stopVideo();startGame()});
+$('videoFreeBtn').addEventListener('click',function(){if(mode==='video')reviveCat()});
+$('videoRetryBtn').addEventListener('click',function(){
+  if(videoMsgMode==='tap'){
+    $('videoMsg').classList.remove('show');$('videoLoading').classList.add('show');
+    var v=$('reviveVideo'),pr=v.play();
+    if(pr&&pr.catch)pr.catch(function(){videoError()});
+  }else startReviveVideo();
+});
+$('videoMute').addEventListener('click',function(){
+  videoMuted=!videoMuted;$('reviveVideo').muted=videoMuted;
+  $('videoMute').textContent=videoMuted?'✕':'♪';
+  $('videoMute').style.opacity=videoMuted?.55:1});
+$('switchCatBtn').addEventListener('click',function(){reset();setMode('start')});
+(function(){
+  var v=$('reviveVideo');
+  v.addEventListener('ended',function(){if(mode==='video'&&!videoFailed)reviveCat()});
+  v.addEventListener('error',function(){if(mode==='video'&&v.getAttribute('src'))videoError()});
+  v.addEventListener('waiting',function(){if(mode==='video')$('videoLoading').classList.add('show')});
+  v.addEventListener('playing',function(){$('videoLoading').classList.remove('show')});
+  v.addEventListener('canplay',function(){clearTimeout(videoLoadTimer)});
+  v.addEventListener('contextmenu',function(e){e.preventDefault()});
+  /* 视频上不响应任何手势:没控件、不能拖进度、不能快进 */
+  $('videoScreen').addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
+})();
 
 /* ---------------- input ---------------- */
 function pressJump(){if(mode==='play'){jumpBuf=.13;jumpHeld=true}}
