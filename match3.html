@@ -272,6 +272,174 @@
   @media (prefers-reduced-motion:reduce){
     .sky .star,#pouTail,.pou-box.idle #pouAll{animation:none}
   }
+  /* ---------- 目标条 ---------- */
+  .goal-bar{width:min(100%,560px);display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    background:rgba(16,12,46,.62);border:1px solid rgba(255,224,160,.28);border-radius:16px;
+    padding:7px 12px;backdrop-filter:blur(4px);min-height:44px}
+  .goal-bar .lv-name{font-weight:900;color:#ffe3a1;font-size:14.5px;white-space:nowrap}
+  .goal-bar .lv-name small{display:block;font-size:10.5px;letter-spacing:.24em;color:#b7a6e8;font-weight:700}
+  .goal-chips{display:flex;gap:6px;flex-wrap:wrap;flex:1;justify-content:flex-end}
+  .goal-chip{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.07);
+    border:1px solid rgba(190,170,255,.22);border-radius:999px;padding:3px 11px 3px 4px;
+    font-size:13px;font-weight:800;color:#e6ddff;font-variant-numeric:tabular-nums;position:relative;overflow:hidden}
+  .goal-chip .gfill{position:absolute;inset:0 auto 0 0;background:rgba(246,196,83,.24);transition:width .35s ease}
+  .goal-chip .g-ic{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;flex:none;position:relative;
+    font-size:13px;box-shadow:inset 0 1px 2px rgba(255,255,255,.5)}
+  .goal-chip .g-ic svg{width:19px;height:19px}
+  .goal-chip span.tx{position:relative}
+  .goal-chip.done{border-color:rgba(95,242,212,.65);color:#8ff5dd}
+  .goal-chip.done .gfill{background:rgba(46,230,200,.22)}
+  .goal-chip .tick{color:#5ff2d4;font-size:14px}
+  /* ---------- 棋盘格子层（洞 / 传送带 / 冰 / 锁链） ---------- */
+  .cell-layer,.over-layer{position:absolute;inset:0;pointer-events:none}
+  .cell-layer{z-index:1}
+  .over-layer{z-index:7}
+  .cell-layer>div,.over-layer>div{position:absolute;width:12.5%;height:12.5%}
+  .hole{padding:2px}
+  .hole i{display:block;width:100%;height:100%;border-radius:22%;
+    background:
+      linear-gradient(180deg,rgba(0,0,0,.55),rgba(0,0,0,.2) 30%,transparent),
+      repeating-linear-gradient(0deg,#4d3350 0 9px,#3a2740 9px 11px),
+      #452e4c;
+    box-shadow:inset 0 3px 8px rgba(0,0,0,.8),inset 0 -1px 0 rgba(255,255,255,.12),0 1px 0 rgba(255,255,255,.07)}
+  .hole i::after{content:"";display:block;margin:12% auto 0;width:56%;height:16%;border-radius:50%;
+    background:radial-gradient(ellipse at 50% 40%,#12081c,#2a1836);box-shadow:inset 0 2px 4px #000}
+  .belt{padding:1px 0}
+  .belt i{display:block;width:100%;height:100%;border-radius:6px;position:relative;overflow:hidden;
+    background:linear-gradient(180deg,#5a4a86,#3c3066 18%,#2e2454 82%,#4a3a78);
+    box-shadow:inset 0 2px 5px rgba(0,0,0,.6),inset 0 -1px 0 rgba(255,255,255,.15)}
+  .belt i::before{content:"";position:absolute;inset:14% 0;
+    background:repeating-linear-gradient(90deg,rgba(255,224,160,.34) 0 3px,transparent 3px 16px);
+    animation:beltmove 1.1s linear infinite}
+  @keyframes beltmove{from{background-position:0 0}to{background-position:16px 0}}
+  .belt i::after{content:"›";position:absolute;right:1px;top:50%;transform:translateY(-54%);
+    color:rgba(255,224,160,.85);font-size:17px;font-weight:900;text-shadow:0 1px 3px rgba(0,0,0,.7)}
+  .ice{padding:1.5px}
+  .ice i{display:block;width:100%;height:100%;border-radius:24%;position:relative;
+    background:linear-gradient(150deg,rgba(210,240,255,.82),rgba(140,200,245,.58) 45%,rgba(95,160,225,.72));
+    border:1.5px solid rgba(225,248,255,.95);
+    box-shadow:inset 0 2px 3px rgba(255,255,255,.95),inset 0 -5px 8px rgba(40,100,180,.5),0 2px 6px rgba(80,160,230,.45)}
+  .ice.l2 i{background:linear-gradient(150deg,rgba(230,250,255,.95),rgba(165,215,250,.85) 45%,rgba(110,175,235,.92))}
+  .ice i::before{content:"";position:absolute;inset:8%;
+    background:
+      linear-gradient(38deg,transparent 46%,rgba(255,255,255,.95) 47% 49%,transparent 50%),
+      linear-gradient(-24deg,transparent 58%,rgba(255,255,255,.8) 59% 61%,transparent 62%),
+      linear-gradient(72deg,transparent 30%,rgba(220,245,255,.75) 31% 33%,transparent 34%)}
+  .ice i::after{content:"❄";position:absolute;left:50%;top:50%;transform:translate(-50%,-52%);
+    color:rgba(255,255,255,.95);font-size:17px;text-shadow:0 1px 4px rgba(30,90,170,.8)}
+  .ice.l2 i::after{content:"❄❄";font-size:12px;letter-spacing:-2px}
+  .chain{padding:0}
+  .chain i{display:block;width:100%;height:100%;border-radius:24%;position:relative;
+    box-shadow:inset 0 0 0 3px rgba(70,62,88,.95),inset 0 0 0 4.5px rgba(190,180,210,.75)}
+  .chain i::before{content:"";position:absolute;inset:-4%;
+    background:
+      repeating-linear-gradient(45deg,transparent 0 9px,rgba(120,110,140,.95) 9px 12px,rgba(210,200,230,.95) 12px 13.5px,transparent 13.5px 22px) center/100% 15% no-repeat,
+      repeating-linear-gradient(-45deg,transparent 0 9px,rgba(120,110,140,.95) 9px 12px,rgba(210,200,230,.95) 12px 13.5px,transparent 13.5px 22px) center/15% 100% no-repeat;
+    filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+  .chain i::after{content:"🔒";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+    font-size:16px;filter:drop-shadow(0 2px 3px rgba(0,0,0,.65))}
+  .belt-mark i{position:absolute;right:1px;bottom:-3px;color:#ffd76a;font-size:15px;font-weight:900;
+    text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 8px rgba(255,183,3,.8);animation:beltarrow 1.1s ease-in-out infinite}
+  @keyframes beltarrow{0%,100%{transform:translateX(-3px);opacity:.55}50%{transform:translateX(2px);opacity:1}}
+  .cell-pop{animation:cellpop .4s cubic-bezier(.3,1.8,.5,1)}
+  @keyframes cellpop{0%{transform:scale(1.35)}100%{transform:scale(1)}}
+  /* ---------- 新特殊块 ---------- */
+  .tile.sp-bomb .in{box-shadow:0 0 0 3px #ff8a5c,0 0 18px 5px rgba(240,80,60,.8),inset 0 2px 2px rgba(255,255,255,.6);
+    animation:bombpulse .85s ease-in-out infinite}
+  @keyframes bombpulse{50%{transform:scale(1.07);filter:brightness(1.18)}}
+  .tile.sp-bomb .fx{background:radial-gradient(circle at 50% 50%,transparent 34%,rgba(255,120,60,.55) 62%,transparent 78%)}
+  .tile.sp-bomb .fx::after{content:"💣";position:absolute;right:1px;top:0;font-size:15px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+  .tile.sp-rainbow .in{animation:rainbowspin 2.4s linear infinite;
+    box-shadow:0 0 0 3px #fff3cf,0 0 22px 7px rgba(255,215,106,.9),inset 0 2px 2px rgba(255,255,255,.7)}
+  @keyframes rainbowspin{0%{filter:hue-rotate(0deg) brightness(1.1)}100%{filter:hue-rotate(360deg) brightness(1.1)}}
+  .tile.rocket-badge .fx::after{content:"🚀";position:absolute;right:0;bottom:0;font-size:13px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+  .board.aiming{box-shadow:inset 0 0 0 3px rgba(255,215,106,.9),inset 0 2px 14px rgba(0,0,0,.55),0 0 26px rgba(255,183,3,.45);cursor:crosshair}
+  .board.aiming .tile .in{animation:aimwiggle 1s ease-in-out infinite}
+  @keyframes aimwiggle{0%,100%{transform:scale(1)}50%{transform:scale(1.045)}}
+  .shock{position:absolute;z-index:8;pointer-events:none;border-radius:50%;
+    border:4px solid rgba(255,224,160,.95);box-shadow:0 0 24px rgba(255,183,3,.8),inset 0 0 24px rgba(255,183,3,.5);
+    transform:translate(-50%,-50%);animation:shockout .5s ease-out forwards}
+  @keyframes shockout{0%{opacity:1;scale:.2}100%{opacity:0;scale:1.25}}
+  /* ---------- 技能栏 ---------- */
+  .skill-bar{width:min(100%,560px);display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+  .skill{position:relative;border:1px solid rgba(190,170,255,.26);border-radius:16px;padding:6px 2px 7px;
+    background:linear-gradient(170deg,rgba(64,50,130,.85),rgba(26,19,70,.92));color:#e6ddff;
+    display:flex;flex-direction:column;align-items:center;gap:2px;min-height:70px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 6px 14px rgba(4,2,20,.45);
+    transition:transform .1s ease,filter .15s ease}
+  .skill:active{transform:scale(.94)}
+  .skill .sk-ic{width:34px;height:34px;display:grid;place-items:center;font-size:20px;line-height:1}
+  .skill .sk-ic svg{width:32px;height:32px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+  .skill .sk-name{font-size:11px;font-weight:800;letter-spacing:.02em;white-space:nowrap}
+  .skill .sk-count{position:absolute;top:-6px;right:-4px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;
+    background:linear-gradient(180deg,#ffe09a,#e89b1e);color:#4a2a00;font-size:13px;font-weight:900;
+    display:grid;place-items:center;box-shadow:0 3px 8px rgba(0,0,0,.5);border:1.5px solid #fff3cf;z-index:2}
+  .skill .sk-energy{width:86%;height:5px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden;margin-top:1px}
+  .skill .sk-energy i{display:block;height:100%;width:0%;border-radius:3px;
+    background:linear-gradient(90deg,#2ee6c8,#ffd76a);transition:width .35s ease}
+  .skill.empty{filter:grayscale(.75) brightness(.72)}
+  .skill.empty .sk-count{background:#4a4070;color:#b7a6e8;border-color:#6b5ca0}
+  .skill.armed{border-color:#ffd76a;box-shadow:0 0 0 2px #ffd76a,0 0 20px rgba(255,183,3,.75);transform:translateY(-5px)}
+  .skill.just-got{animation:skgot .6s cubic-bezier(.3,2,.5,1)}
+  @keyframes skgot{0%{transform:scale(1)}40%{transform:scale(1.16) translateY(-6px)}100%{transform:scale(1)}}
+  .skill .sk-plus{position:absolute;left:50%;top:-14px;transform:translateX(-50%);color:#ffd76a;font-weight:900;
+    font-size:15px;pointer-events:none;text-shadow:0 2px 6px rgba(0,0,0,.8);animation:floatup 1s ease forwards;z-index:3}
+  /* ---------- 关卡地图 ---------- */
+  .card.wide{width:min(100%,520px)}
+  .map-head{display:flex;align-items:center;gap:10px;text-align:left;margin-bottom:4px}
+  .map-head .pou-mini{width:74px;margin:0;flex:none}
+  .map-head h2{margin:0;font-size:23px}
+  .map-head p{margin:2px 0 0;color:#c9bcf0;font-size:13px;line-height:1.55}
+  .map-head p b{color:#ffd76a}
+  .map-path{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:14px 6px;
+    margin:16px 2px 6px;padding:30px 10px 12px;border-radius:20px;overflow:hidden;
+    background:
+      radial-gradient(circle at 85% 6%,rgba(247,227,172,.28),transparent 22%),
+      linear-gradient(180deg,#191248,#2c1e63 55%,#3d2668);
+    border:1px solid rgba(190,170,255,.25)}
+  .map-path::before{content:"";position:absolute;inset:0;opacity:.8;
+    background-image:radial-gradient(rgba(255,247,221,.9) 1px,transparent 1.6px),radial-gradient(rgba(255,247,221,.55) 1px,transparent 1.4px);
+    background-size:74px 58px,46px 82px;background-position:8px 12px,30px 40px}
+  .lv-node{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px;
+    background:none;border:0;color:#e6ddff;padding:0}
+  .lv-node .disc{width:62px;height:62px;border-radius:50%;display:grid;place-items:center;position:relative;
+    font-size:23px;font-weight:900;color:#4a2a00;
+    background:radial-gradient(circle at 36% 30%,#fff3cf,#f6c453 55%,#d98a1f);
+    border:2.5px solid #ffe9b8;
+    box-shadow:0 5px 0 #a96a0d,0 12px 22px rgba(0,0,0,.5),inset 0 -6px 10px rgba(160,95,10,.45);
+    transition:transform .12s ease}
+  .lv-node:active .disc{transform:scale(.92)}
+  .lv-node .lv-stars{font-size:13px;letter-spacing:2px;line-height:1;color:#55487f;min-height:14px}
+  .lv-node .lv-stars .on{color:#ffd76a;text-shadow:0 0 7px rgba(255,215,106,.9)}
+  .lv-node .lv-title{font-size:12px;font-weight:800;color:#d9cdf7;line-height:1.25}
+  .lv-node .lv-goal{font-size:10.5px;color:#a794dd;line-height:1.3}
+  .lv-node.locked .disc{background:radial-gradient(circle at 36% 30%,#5b4d92,#3a2f68 60%,#2a2150);
+    border-color:#6b5ca0;color:#9d8cc9;box-shadow:0 5px 0 #1c1444,0 10px 18px rgba(0,0,0,.5);font-size:19px}
+  .lv-node.locked .lv-title{color:#8d7cb8}
+  .lv-node.current .disc{animation:lvpulse 1.5s ease-in-out infinite}
+  @keyframes lvpulse{50%{box-shadow:0 5px 0 #a96a0d,0 0 0 6px rgba(255,215,106,.35),0 12px 30px rgba(255,183,3,.65)}}
+  .lv-node .pou-here{position:absolute;top:-24px;left:50%;transform:translateX(-50%);font-size:12px;font-weight:900;
+    color:#4a2a00;background:#ffd76a;border-radius:999px;padding:2px 9px;white-space:nowrap;z-index:2;
+    box-shadow:0 4px 10px rgba(0,0,0,.45);animation:bpop .5s cubic-bezier(.3,1.8,.5,1)}
+  .lv-node.boss .disc{background:radial-gradient(circle at 36% 30%,#ffd9c4,#f06543 55%,#b83a1e);color:#fff3ea;border-color:#ffc4a8}
+  .goal-result{display:grid;gap:6px;margin:14px 0 2px;text-align:left}
+  .goal-result div{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.06);
+    border:1px solid rgba(190,170,255,.16);border-radius:13px;padding:7px 12px;font-size:14px;font-weight:700;color:#ddd2fa}
+  .goal-result .g-ic{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:14px}
+  .goal-result .g-ic svg{width:20px;height:20px}
+  .goal-result b{margin-left:auto;font-variant-numeric:tabular-nums}
+  .goal-result .ok{color:#5ff2d4}.goal-result .no{color:#ff9a8a}
+  @media (max-width:760px){
+    .board-frame{width:min(100%,calc(100dvh - 372px),560px)}
+    .skill{min-height:64px;border-radius:13px;padding:5px 1px 6px}
+    .skill .sk-ic{width:29px;height:29px;font-size:18px}
+    .skill .sk-ic svg{width:27px;height:27px}
+    .skill .sk-name{font-size:10px}
+    .goal-bar{padding:5px 9px;min-height:40px}
+    .goal-chip{font-size:12px;padding:2px 9px 2px 3px}
+    .lv-node .disc{width:56px;height:56px;font-size:21px}
+    .map-path{gap:12px 2px;padding:14px 6px 10px}
+  }
 </style>
 </head>
 <body>
@@ -307,7 +475,7 @@
     <aside class="side">
       <h1 class="title"><span class="t1">暹罗猫 POU</span><span class="t2">消消乐</span></h1>
       <div class="pou-box idle" id="pouBox"></div>
-      <div class="bubble" id="bubble">喵！60 秒，陪 Pou 把金豆都消出来吧</div>
+      <div class="bubble" id="bubble">喵！12 关屋顶之旅，陪 Pou 一关关消过去吧</div>
       <div class="legend" id="legend"></div>
     </aside>
 
@@ -319,17 +487,21 @@
           <div class="target" id="targetBar"><i id="targetFill"></i></div>
         </div>
         <div class="cell time-cell">
-          <div class="lab">剩余时间</div>
-          <div class="time-num"><span id="timeNum">60</span><small> 秒</small></div>
+          <div class="lab" id="limitLab">剩余步数</div>
+          <div class="time-num"><span id="timeNum">16</span><small id="limitUnit"> 步</small></div>
           <div class="timebar"><i id="timeFill"></i></div>
         </div>
       </div>
+      <div class="goal-bar" id="goalBar"></div>
       <div class="board-frame">
         <div class="board" id="board">
+          <div class="cell-layer" id="cellLayer"></div>
+          <div class="over-layer" id="overLayer"></div>
           <div class="combo-banner" id="comboBanner"><div class="big" id="comboText"></div></div>
         </div>
       </div>
-      <p class="hint-line">滑动交换相邻两块，三个一样就消除 · <b>连锁和四连能加时间</b> · 四连出整行道具，五连出十字金罐，滑一下道具就触发</p>
+      <div class="skill-bar" id="skillBar" aria-label="方块技能"></div>
+      <p class="hint-line" id="hintLine">目标看棋盘上面 · <b>消除给技能充能</b>，绿条满了多 1 次 · 四连火箭、L 形炸弹、五连彩虹罐，两个道具互换出组合技</p>
     </main>
   </div>
 </div>
@@ -339,13 +511,14 @@
   <div class="card">
     <div class="pou-mini" data-pou></div>
     <h2>Pou 消消乐</h2>
-    <p class="sub">夜空屋顶上，Pou 的金豆、鱼干和毛线球撒了一棋盘。<b>60 秒</b>里能消多少，全看你的手速。</p>
+    <p class="sub">夜空屋顶上开了 <b>12 关</b>：敲冰、挣锁链、坐传送带，还要喂饱 Pou。进度和星级会自动存好。</p>
     <div class="howto">
-      <div><span class="n">1</span><span>滑动（或先点一块、再点旁边一块）交换位置，<b>三个一样连成一排</b>就消除得分。</span></div>
-      <div><span class="n">2</span><span>掉下来又接着消叫<b>连锁</b>，连得越多分翻得越狠，还能<b>加时间</b>。</span></div>
-      <div><span class="n">3</span><span><b>四连</b>出整行消除道具，<b>五连</b>出十字金罐。滑动道具一下，它就直接炸。</span></div>
+      <div><span class="n">1</span><span>每关目标不一样，棋盘上面实时显示。<b>步数或时间用完前</b>把目标全做完就过关，剩得越多星越多。</span></div>
+      <div><span class="n">2</span><span><b>消除给技能充能</b>：猫爪拍、毛线滚、铃铛震、金罐炸、任意换、洗牌、加步数，绿条满了多 1 次。</span></div>
+      <div><span class="n">3</span><span>四连出<b>火箭</b>，L/T 形出<b>炸弹</b>，五连出<b>彩虹罐</b>。两个道具互换还有组合技，彩虹罐碰火箭最壮观。</span></div>
     </div>
-    <button class="btn gold" id="startBtn">开始游戏</button>
+    <button class="btn gold" id="startBtn">选择关卡</button>
+    <button class="btn ghost" id="freeBtn">限时自由模式 · 60 秒冲分</button>
     <a class="btn ghost" href="games.html">‹ 返回主界面</a>
   </div>
 </div>
@@ -358,9 +531,10 @@
     <p class="sub">Pou 抱着金罐等你，棋盘和时间都冻住了。</p>
     <button class="btn gold" id="resumeBtn">继续游戏</button>
     <div class="btn-row">
-      <button class="btn ghost" id="restartBtn1">重新开始</button>
-      <a class="btn ghost" href="games.html">返回主界面</a>
+      <button class="btn ghost" id="restartBtn1">重玩这关</button>
+      <button class="btn ghost" id="pauseMapBtn">关卡地图</button>
     </div>
+    <a class="btn ghost" href="games.html">返回主界面</a>
   </div>
 </div>
 
@@ -371,20 +545,39 @@
     <h2 id="endTitle">时间到啦</h2>
     <div class="stars" id="endStars"><span class="s">★</span><span class="s">★</span><span class="s">★</span></div>
     <div class="final-score" id="finalScore">0</div>
-    <div class="final-lab">本局分数</div>
+    <div class="final-lab" id="finalLab">本局分数</div>
     <div class="stats">
       <div><b id="stCombo">0</b><span>最高连锁</span></div>
       <div><b id="stCleared">0</b><span>消掉的块</span></div>
-      <div><b id="stBest">0</b><span>本次最佳</span></div>
+      <div><b id="stBest">0</b><span id="stBestLab">本关最佳</span></div>
     </div>
+    <div class="goal-result" id="goalResult"></div>
+    <button class="btn gold" id="nextBtn" style="display:none">下一关 ›</button>
     <button class="btn video" id="reviveBtn">
       <span class="play-ic">▶</span><span>看视频复活 <small>+30 秒接着消</small></span>
     </button>
     <div class="btn-row">
       <button class="btn ghost" id="restartBtn2">跳过，重新开始</button>
-      <a class="btn ghost" href="games.html">返回主界面</a>
+      <button class="btn ghost" id="endMapBtn">关卡地图</button>
     </div>
-    <p class="revive-note">看满 20 秒就能点「继续游戏」，当前棋盘和分数都保留，再给你 30 秒。</p>
+    <a class="btn ghost" href="games.html">返回主界面</a>
+    <p class="revive-note" id="reviveNote"></p>
+  </div>
+</div>
+
+<!-- 关卡地图 -->
+<div class="overlay" id="mapOverlay">
+  <div class="card wide">
+    <div class="map-head">
+      <div class="pou-mini" data-pou></div>
+      <div>
+        <h2>屋顶之旅</h2>
+        <p id="mapSub"></p>
+      </div>
+    </div>
+    <div class="map-path" id="mapPath"></div>
+    <button class="btn ghost" id="mapFreeBtn">限时自由模式 · 60 秒冲分</button>
+    <a class="btn ghost" href="games.html">‹ 返回主界面</a>
   </div>
 </div>
 
@@ -628,15 +821,155 @@ function toast(text){
   clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove("on")},1900);
 }
 
+/* ---------- 彩虹罐（五连专属，不参与普通掉落） ---------- */
+TYPES.push({name:"彩虹罐", bg:"conic-gradient(from 20deg,#ff7a6b,#ffd76a,#5ff2a4,#3fe0c8,#6db4ff,#b39dff,#ff9ec4,#ff7a6b)", glow:"#ffd76a", svg:
+  '<svg viewBox="0 0 100 100"><path d="M22 34 v40 q0 10 28 10 q28 0 28-10 V34" fill="#fff8ea" stroke="#5a3a8a" stroke-width="4"/>'+
+  '<ellipse cx="50" cy="34" rx="28" ry="9" fill="#3a2766"/>'+
+  '<g stroke="#a96a0d" stroke-width="2.2"><circle cx="36" cy="30" r="8" fill="#ffd76a"/><circle cx="52" cy="25" r="9" fill="#ffdf8e"/><circle cx="66" cy="30" r="8" fill="#ffd76a"/></g>'+
+  '<path d="M22 48 q28 8 56 0 v8 q-28 8-56 0Z" fill="#ff7a6b"/>'+
+  '<path d="M22 56 q28 8 56 0 v8 q-28 8-56 0Z" fill="#ffd76a"/>'+
+  '<path d="M22 64 q28 8 56 0 v8 q-28 8-56 0Z" fill="#3fe0c8"/>'+
+  '<g fill="#fff"><path d="M50 42 l3 7 7 1-5 5 1 7-6-3-6 3 1-7-5-5 7-1Z"/></g></svg>'});
+var RAINBOW=6;
+
+/* ============================================================
+   关卡表：12 关，从屋顶初遇到星空金罐王
+   goals: score 分数 / collect 收集图标 / fish 喂 Pou 吃鱼干 / ice 敲碎全部冰
+   holes 烟囱洞（棋盘形状） / iceCells 冰块 / chains 锁链 / belt 传送带行
+   ============================================================ */
+var LEVELS=[
+ {id:1, name:"屋顶初遇", moves:16, types:5, goals:[{k:"score",n:7500}], star2:12000, star3:17500,
+  tip:"先热热身：三个一样连成一排就消除，连锁越多分翻得越狠。"},
+ {id:2, name:"金豆小罐", moves:18, types:5, goals:[{k:"collect",t:0,n:18},{k:"score",n:6500}], star2:13000, star3:19000,
+  tip:"Pou 要攒金豆，盯着金黄色的那块消。"},
+ {id:3, name:"喂饱 Pou", time:70, types:5, goals:[{k:"fish",n:14}], star2:14000, star3:21000,
+  tip:"限时关！Pou 肚子咕咕叫，70 秒里喂它 14 条鱼干。"},
+ {id:4, name:"月光冰面", moves:20, types:5, ice:9, goals:[{k:"ice"},{k:"score",n:7500}], star2:14000, star3:20500,
+  tip:"冰块下面的块照常能消，消一次冰就裂一层，把冰全敲碎。"},
+ {id:5, name:"烟囱之间", moves:20, types:5, holes:"corners", goals:[{k:"collect",t:2,n:18},{k:"score",n:8000}], star2:15000, star3:21500,
+  tip:"四个角被烟囱占了，棋盘变小，方块会绕着烟囱往下掉。"},
+ {id:6, name:"锁链铃铛", moves:20, types:6, chains:6, goals:[{k:"collect",t:4,n:16},{k:"score",n:8500}], star2:15500, star3:22500,
+  tip:"锁链锁住的块滑不动，只能靠消除它本身来挣断链子。"},
+ {id:7, name:"传送带之夜", moves:20, types:6, belt:3, goals:[{k:"score",n:15000}], star2:21500, star3:30000,
+  tip:"金色传送带每走一步就把整行往右送一格，连锁经常自己送上门。"},
+ {id:8, name:"冰封金罐", moves:22, types:6, holes:"corners", ice:10, ice2:4, goals:[{k:"ice"},{k:"collect",t:0,n:15}], star2:19000, star3:27000,
+  tip:"厚冰要敲两次才碎，猫爪拍和金罐炸敲冰最快。"},
+ {id:9, name:"毛线迷宫", moves:22, types:6, holes:"cross", chains:8, goals:[{k:"collect",t:3,n:20},{k:"score",n:10000}], star2:19500, star3:27500,
+  tip:"中间被烟囱隔成迷宫，还缠着锁链。毛线球技能清整行很好用。"},
+ {id:10,name:"限时大扫除", time:80, types:6, belt:4, ice:6, goals:[{k:"score",n:16500},{k:"ice"}], star2:25000, star3:35000,
+  tip:"80 秒、传送带加冰块，手速和道具一起上。"},
+ {id:11,name:"Pou 的晚宴", moves:24, types:6, ice:8, chains:6, holes:"corners", goals:[{k:"fish",n:22},{k:"collect",t:5,n:14}], star2:22000, star3:31000,
+  tip:"鱼干配罐头，Pou 的豪华晚宴。冰和锁链都在抢你的步数。"},
+ {id:12,name:"星空金罐王", moves:26, types:6, holes:"corners", ice:11, ice2:5, chains:7, belt:5,
+  goals:[{k:"score",n:20000},{k:"ice"},{k:"collect",t:0,n:18}], star2:29000, star3:40000, boss:true,
+  tip:"最后一关什么都有：烟囱、厚冰、锁链、传送带。技能攒满了别舍不得用！"}
+];
+var HOLE_PATTERNS={
+  corners:[[0,0],[0,7],[7,0],[7,7],[0,1],[1,0],[0,6],[1,7],[6,0],[7,1],[6,7],[7,6]],
+  cross:[[3,3],[3,4],[4,3],[4,4],[0,0],[0,7],[7,0],[7,7]]
+};
+
+/* ---------- 方块技能：消除攒能量，满了 +1 次 ---------- */
+var SKILL_DEFS=[
+ {id:"paw",   name:"猫爪拍", need:18, start:1, aim:true,  desc:"Pou 一爪拍碎 3×3，点棋盘选落点"},
+ {id:"yarn",  name:"毛线滚", need:22, start:1, aim:true,  desc:"大毛线球滚过一整行，点哪行清哪行"},
+ {id:"bell",  name:"铃铛震", need:34, start:0, aim:true,  desc:"铃铛一震，点一块，同色的全部消失"},
+ {id:"can",   name:"金罐炸", need:38, start:0, aim:true,  desc:"金罐头大爆炸，十字三格宽全清掉"},
+ {id:"swap",  name:"任意换", need:20, start:1, aim:true,  desc:"魔法交换：棋盘上任意两块互换位置"},
+ {id:"shuffle",name:"洗牌",  need:24, start:1, aim:false, desc:"Pou 把棋盘重新洗一遍，道具保留"},
+ {id:"plus",  name:"加步数", need:30, start:0, aim:false, desc:"立刻 +5 步（限时关 +10 秒）"}
+];
+var SKILL_ICONS={};
+function skillIcon(id){
+  if(id==="paw") return TYPES[2].svg;
+  if(id==="yarn") return TYPES[3].svg;
+  if(id==="bell") return TYPES[4].svg;
+  if(id==="can") return TYPES[5].svg;
+  if(id==="swap") return "⇄";
+  if(id==="shuffle") return "↻";
+  return "＋";
+}
+
+/* ---------- 进度存档 ---------- */
+var SAVE_KEY="pou-match3-progress-v1";
+var progress={unlocked:1,stars:{},best:{}};
+try{
+  var saved=JSON.parse(localStorage.getItem(SAVE_KEY)||"null");
+  if(saved&&saved.unlocked) progress=saved;
+}catch(e){}
+function saveProgress(){
+  try{ localStorage.setItem(SAVE_KEY,JSON.stringify(progress)); }catch(e){}
+}
+
 /* ---------- 游戏状态 ---------- */
-var boardEl=$("board");
+var boardEl=$("board"), cellLayer=$("cellLayer"), overLayer=$("overLayer");
 var grid=[], tileSeq=0;
 var state="ready"; /* ready | playing | paused | ended | video */
 var busy=false, selected=null;
 var score=0, shownScore=0, timeLeft=START_TIME, maxCombo=0, cleared=0, revives=0, best=0;
 var lastTickSec=-1, idleTimer=null, timerId=null, lastFrame=0;
-var pendingSwap=null;
+var curLevel=null;            /* null = 限时自由模式 */
+var movesLeft=0, movesTotal=0, timeTotal=START_TIME;
+var holes={}, iceMap={}, chainMap={}, beltRow=null, curTypes=6;
+var collected=[0,0,0,0,0,0,0], iceTotal=0, iceBroken=0;
+var skills={}, skillMode=null, swapFirst=null, won=false;
 
+function key(r,c){return r*COLS+c}
+function isHole(r,c){return !!holes[key(r,c)]}
+function isChained(r,c){return !!chainMap[key(r,c)]}
+function timed(){ return !curLevel || !!curLevel.time; }
+
+function resetSkills(){
+  skills={};
+  SKILL_DEFS.forEach(function(d){ skills[d.id]={uses:d.start,energy:0}; });
+  skillMode=null; swapFirst=null;
+  renderSkillBar();
+}
+function gainEnergy(n){
+  if(n<=0) return;
+  SKILL_DEFS.forEach(function(d){
+    var s=skills[d.id];
+    s.energy+=n;
+    while(s.energy>=d.need){
+      s.energy-=d.need;
+      if(s.uses<5){ s.uses++; flashSkill(d.id); }
+    }
+  });
+  renderSkillBar();
+}
+function flashSkill(id){
+  var btn=skillBtn(id); if(!btn) return;
+  btn.classList.remove("just-got"); void btn.offsetWidth; btn.classList.add("just-got");
+  var p=document.createElement("span"); p.className="sk-plus"; p.textContent="+1 次";
+  btn.appendChild(p); setTimeout(function(){p.remove()},1020);
+  beep(1320,.14,"sine",.1); beep(1760,.18,"sine",.09,.07);
+}
+function skillBtn(id){ return $("skillBar").querySelector('[data-skill="'+id+'"]'); }
+
+function buildSkillBar(){
+  $("skillBar").innerHTML=SKILL_DEFS.map(function(d){
+    return '<button class="skill" data-skill="'+d.id+'" title="'+d.desc+'" aria-label="'+d.name+'：'+d.desc+'">'+
+      '<span class="sk-count">0</span><span class="sk-ic">'+skillIcon(d.id)+'</span>'+
+      '<span class="sk-name">'+d.name+'</span><span class="sk-energy"><i></i></span></button>';
+  }).join("");
+  SKILL_DEFS.forEach(function(d){
+    skillBtn(d.id).addEventListener("click",function(){ onSkillTap(d.id); });
+  });
+}
+function renderSkillBar(){
+  SKILL_DEFS.forEach(function(d){
+    var btn=skillBtn(d.id); if(!btn) return;
+    var s=skills[d.id]||{uses:0,energy:0};
+    btn.querySelector(".sk-count").textContent=s.uses;
+    btn.querySelector(".sk-energy i").style.width=clamp(s.energy/d.need*100,0,100)+"%";
+    btn.classList.toggle("empty",s.uses<=0);
+    btn.classList.toggle("armed",skillMode===d.id);
+    if(d.id==="plus") btn.querySelector(".sk-name").textContent=timed()?"加时间":"加步数";
+  });
+  boardEl.classList.toggle("aiming",!!skillMode);
+}
+
+/* ---------- 棋盘构建 ---------- */
 function makeTile(type,r,c){
   var el=document.createElement("div");
   el.className="tile";
@@ -648,7 +981,8 @@ function makeTile(type,r,c){
   return t;
 }
 function renderTile(t){
-  t.el.className="tile"+(t.special?" sp-"+t.special:"");
+  var rocket=(t.special==="row"||t.special==="col");
+  t.el.className="tile"+(t.special?" sp-"+t.special:"")+(rocket?" rocket-badge":"");
   t.el.innerHTML='<div class="in" style="background:'+TYPES[t.type].bg+'">'+TYPES[t.type].svg+
     (t.special?'<div class="fx"></div>':"")+"</div>";
 }
@@ -662,25 +996,73 @@ function inB(r,c){return r>=0&&r<ROWS&&c>=0&&c<COLS}
 
 function randomTypeAvoiding(types,r,c){
   var banned={};
-  if(c>=2&&types[r][c-1]===types[r][c-2]) banned[types[r][c-1]]=1;
-  if(r>=2&&types[r-1][c]===types[r-2][c]) banned[types[r-1][c]]=1;
+  if(c>=2&&types[r][c-1]!=null&&types[r][c-1]===types[r][c-2]) banned[types[r][c-1]]=1;
+  if(r>=2&&types[r-1][c]!=null&&types[r-1][c]===types[r-2][c]) banned[types[r-1][c]]=1;
   var opts=[];
-  for(var i=0;i<TYPES.length;i++) if(!banned[i]) opts.push(i);
+  for(var i=0;i<curTypes;i++) if(!banned[i]) opts.push(i);
   return opts[rand(opts.length)];
 }
 function newTypeGrid(){
   var types=[];
-  for(var r=0;r<ROWS;r++){ types.push([]); for(var c=0;c<COLS;c++) types[r].push(randomTypeAvoiding(types,r,c)); }
+  for(var r=0;r<ROWS;r++){ types.push([]);
+    for(var c=0;c<COLS;c++) types[r].push(isHole(r,c)?null:randomTypeAvoiding(types,r,c)); }
   return types;
 }
+function setupObstacles(lv){
+  holes={}; iceMap={}; chainMap={}; beltRow=null;
+  iceTotal=0; iceBroken=0;
+  if(!lv) return;
+  (HOLE_PATTERNS[lv.holes]||[]).forEach(function(rc){ holes[key(rc[0],rc[1])]=1; });
+  if(lv.belt!=null) beltRow=lv.belt;
+  var free=[];
+  for(var r=0;r<ROWS;r++) for(var c=0;c<COLS;c++) if(!isHole(r,c)) free.push([r,c]);
+  for(var i=free.length-1;i>0;i--){ var j=rand(i+1),t=free[i]; free[i]=free[j]; free[j]=t; }
+  var idx=0;
+  var iceN=lv.ice||0, ice2N=lv.ice2||0;
+  for(var a=0;a<iceN&&idx<free.length;a++,idx++){
+    var layers=a<ice2N?2:1;
+    iceMap[key(free[idx][0],free[idx][1])]=layers; iceTotal+=layers;
+  }
+  for(var b=0;b<(lv.chains||0)&&idx<free.length;b++,idx++){
+    /* 传送带上的块本来就会动，锁链就不往那儿放了，免得看不懂 */
+    if(free[idx][0]===beltRow){ b--; continue; }
+    chainMap[key(free[idx][0],free[idx][1])]=1;
+  }
+}
+function renderCells(){
+  cellLayer.innerHTML=""; overLayer.innerHTML="";
+  var r,c;
+  if(beltRow!=null) for(c=0;c<COLS;c++){
+    if(isHole(beltRow,c)) continue;
+    var b=document.createElement("div"); b.className="belt";
+    b.style.left=(c*12.5)+"%"; b.style.top=(beltRow*12.5)+"%"; b.innerHTML="<i></i>";
+    cellLayer.appendChild(b);
+    var mk=document.createElement("div"); mk.className="belt-mark";
+    mk.style.left=(c*12.5)+"%"; mk.style.top=(beltRow*12.5)+"%"; mk.innerHTML="<i>›</i>";
+    overLayer.appendChild(mk);
+  }
+  for(r=0;r<ROWS;r++) for(c=0;c<COLS;c++){
+    var k=key(r,c), el=null;
+    if(holes[k]){ el=document.createElement("div"); el.className="hole"; cellLayer.appendChild(el); }
+    else if(iceMap[k]){ el=document.createElement("div"); el.className="ice"+(iceMap[k]>=2?" l2":""); overLayer.appendChild(el); }
+    if(el){ el.style.left=(c*12.5)+"%"; el.style.top=(r*12.5)+"%"; el.innerHTML="<i></i>"; el.dataset.k=k; }
+    if(chainMap[k]){
+      var ch=document.createElement("div"); ch.className="chain";
+      ch.style.left=(c*12.5)+"%"; ch.style.top=(r*12.5)+"%"; ch.innerHTML="<i></i>"; ch.dataset.k=k;
+      overLayer.appendChild(ch);
+    }
+  }
+}
 function buildBoard(){
-  var old=boardEl.querySelectorAll(".tile,.particle,.float-txt,.beam");
+  var old=boardEl.querySelectorAll(".tile,.particle,.float-txt,.beam,.shock");
   for(var i=0;i<old.length;i++) old[i].remove();
   var types=newTypeGrid(), guard=0;
-  while(!findMoveIn(types,null)&&guard++<60) types=newTypeGrid();
+  while(!findMoveIn(types,null)&&guard++<80) types=newTypeGrid();
   grid=[];
-  for(var r=0;r<ROWS;r++){ grid.push([]); for(var c=0;c<COLS;c++) grid[r].push(makeTile(types[r][c],r,c)); }
+  for(var r=0;r<ROWS;r++){ grid.push([]);
+    for(var c=0;c<COLS;c++) grid[r].push(isHole(r,c)?null:makeTile(types[r][c],r,c)); }
   selected=null;
+  renderCells();
 }
 
 /* ---------- 匹配检测 ---------- */
@@ -707,14 +1089,22 @@ function findGroups(types){
   return groups;
 }
 function typeGrid(){
-  return grid.map(function(row){return row.map(function(t){return t?t.type:null})});
+  return grid.map(function(row){return row.map(function(t){
+    return (t&&t.type!==RAINBOW)?t.type:null; })});
 }
 function findMoveIn(types,specials){
   var r,c,d,dirs=[[0,1],[1,0]];
-  if(specials) for(r=0;r<ROWS;r++) for(c=0;c<COLS;c++) if(specials[r][c]) return [[r,c],[r,c<COLS-1?c+1:c-1]];
+  if(specials) for(r=0;r<ROWS;r++) for(c=0;c<COLS;c++){
+    if(!specials[r][c]||isChained(r,c)) continue;
+    for(d=0;d<4;d++){
+      var dr=[0,0,1,-1][d], dc=[1,-1,0,0][d], rr=r+dr, cc=c+dc;
+      if(inB(rr,cc)&&!isHole(rr,cc)&&!isChained(rr,cc)) return [[r,c],[rr,cc]];
+    }
+  }
   for(r=0;r<ROWS;r++) for(c=0;c<COLS;c++) for(d=0;d<2;d++){
     var r2=r+dirs[d][0], c2=c+dirs[d][1];
-    if(!inB(r2,c2)||types[r][c]===types[r2][c2]) continue;
+    if(!inB(r2,c2)||types[r][c]==null||types[r2][c2]==null||types[r][c]===types[r2][c2]) continue;
+    if(isChained(r,c)||isChained(r2,c2)) continue;
     var tmp=types[r][c]; types[r][c]=types[r2][c2]; types[r2][c2]=tmp;
     var ok=findGroups(types).length>0;
     tmp=types[r][c]; types[r][c]=types[r2][c2]; types[r2][c2]=tmp;
@@ -756,6 +1146,22 @@ function particles(t){
     ],{duration:520+Math.random()*220,easing:"cubic-bezier(.15,.8,.4,1)"}).onfinish=(function(el){return function(){el.remove()}})(p);
   }
 }
+function iceShards(r,c){
+  var bw=boardEl.clientWidth, cell=bw/COLS;
+  for(var i=0;i<10;i++){
+    var p=document.createElement("div"); p.className="particle";
+    var sz=4+Math.random()*7;
+    p.style.width=p.style.height=sz+"px"; p.style.borderRadius="2px";
+    p.style.background=i%2?"#d8f2ff":"#8ec8f0";
+    p.style.left=((c+.5)*cell)+"px"; p.style.top=((r+.5)*cell)+"px";
+    boardEl.appendChild(p);
+    var a=Math.random()*Math.PI*2, d=cell*(.4+Math.random()*.8);
+    p.animate([
+      {transform:"translate(-50%,-50%) rotate(0deg)",opacity:1},
+      {transform:"translate(calc(-50% + "+(Math.cos(a)*d)+"px), calc(-50% + "+(Math.sin(a)*d+cell*.4)+"px)) rotate("+(rand(360))+"deg)",opacity:0}
+    ],{duration:480+Math.random()*200,easing:"cubic-bezier(.15,.8,.4,1)"}).onfinish=(function(el){return function(){el.remove()}})(p);
+  }
+}
 function beam(kind,r,c){
   var cell=100/COLS;
   function one(horizontal,idx){
@@ -768,39 +1174,100 @@ function beam(kind,r,c){
   if(kind==="row"||kind==="cross") one(true,r);
   if(kind==="col"||kind==="cross") one(false,c);
 }
+function shockwave(r,c,cellsWide){
+  var s=document.createElement("div"); s.className="shock";
+  var w=(cellsWide||3)/COLS*100;
+  s.style.width=w+"%"; s.style.height=w+"%";
+  s.style.left=((c+.5)/COLS*100)+"%"; s.style.top=((r+.5)/ROWS*100)+"%";
+  boardEl.appendChild(s); setTimeout(function(){s.remove()},540);
+}
 function comboBanner(text){
   var b=$("comboBanner");
   $("comboText").textContent=text;
   b.classList.remove("show"); void b.offsetWidth; b.classList.add("show");
 }
 
-/* ---------- 计分与时间 ---------- */
+/* ---------- 目标 ---------- */
+function goalList(){
+  if(!curLevel) return [];
+  return curLevel.goals.map(function(g){
+    if(g.k==="ice") return {k:"ice",n:iceTotal,got:iceBroken,label:"敲碎冰块",icon:"❄",bg:"linear-gradient(150deg,#cfeeff,#6db4e8)"};
+    if(g.k==="score") return {k:"score",n:g.n,got:Math.min(score,g.n),label:"分数",icon:"★",bg:"linear-gradient(150deg,#ffd76a,#e89b1e)"};
+    var t=g.k==="fish"?1:g.t;
+    return {k:g.k,t:t,n:g.n,got:Math.min(collected[t],g.n),
+      label:g.k==="fish"?"喂 Pou 鱼干":("收集"+TYPES[t].name), svg:TYPES[t].svg, bg:TYPES[t].bg};
+  });
+}
+function goalsDone(){
+  var gs=goalList();
+  return gs.length>0 && gs.every(function(g){return g.got>=g.n});
+}
+function renderGoals(){
+  var bar=$("goalBar");
+  if(!curLevel){
+    bar.innerHTML='<div class="lv-name"><small>自由模式</small>60 秒冲分</div>'+
+      '<div class="goal-chips"><div class="goal-chip"><span class="g-ic" style="background:linear-gradient(150deg,#ffd76a,#e89b1e)">★</span>'+
+      '<span class="tx">三星 '+TARGETS[2].toLocaleString("zh-CN")+' 分</span></div></div>';
+    return;
+  }
+  var chips=goalList().map(function(g){
+    var done=g.got>=g.n;
+    var num=g.k==="score"
+      ? (Math.min(score,g.n).toLocaleString("zh-CN")+" / "+g.n.toLocaleString("zh-CN"))
+      : (g.got+" / "+g.n);
+    return '<div class="goal-chip'+(done?" done":"")+'" title="'+g.label+'">'+
+      '<span class="gfill" style="width:'+clamp(g.got/Math.max(1,g.n)*100,0,100)+'%"></span>'+
+      '<span class="g-ic" style="background:'+g.bg+'">'+(g.svg||g.icon)+'</span>'+
+      '<span class="tx">'+num+'</span>'+(done?'<span class="tick">✓</span>':"")+"</div>";
+  }).join("");
+  bar.innerHTML='<div class="lv-name"><small>第 '+curLevel.id+' 关</small>'+curLevel.name+'</div>'+
+    '<div class="goal-chips">'+chips+"</div>";
+}
+
+/* ---------- 计分、时间、HUD ---------- */
 function addScore(n){
   score+=n;
   var el=$("scoreNum");
   el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump");
 }
 function addTime(n,r,c){
-  if(n<=0||state!=="playing") return;
-  timeLeft=Math.min(timeLeft+n,99);
+  if(n<=0||state!=="playing"||!timed()) return;
+  timeLeft=Math.min(timeLeft+n,120);
   if(r!==undefined) floatText(r,c,"+"+n+" 秒","#5ff2d4",20);
   sfxTime();
 }
+function starTargets(){
+  return curLevel?[curLevel.goals.filter(function(g){return g.k==="score"})[0]
+      ?curLevel.goals.filter(function(g){return g.k==="score"})[0].n:Math.round(curLevel.star2*.6),
+    curLevel.star2,curLevel.star3]:TARGETS;
+}
 function renderHUD(){
-  /* 分数滚动 */
   if(shownScore!==score){
     var diff=score-shownScore;
     shownScore+=Math.abs(diff)<14?diff:Math.round(diff*.22);
   }
   $("scoreNum").textContent=shownScore.toLocaleString("zh-CN");
-  var top=TARGETS[2];
-  $("targetFill").style.width=clamp(score/top*100,0,100)+"%";
+  var tg=starTargets();
+  $("targetFill").style.width=clamp(score/tg[2]*100,0,100)+"%";
   var marks=$("targetBar").querySelectorAll(".star-m");
-  for(var i=0;i<marks.length;i++) marks[i].classList.toggle("on",score>=TARGETS[i]);
-  var t=Math.max(0,Math.ceil(timeLeft));
-  $("timeNum").textContent=t;
-  $("timeFill").style.width=clamp(timeLeft/START_TIME*100,0,100)+"%";
-  $("hud").classList.toggle("danger",state==="playing"&&timeLeft<=10.5&&timeLeft>0);
+  for(var i=0;i<marks.length;i++){
+    marks[i].classList.toggle("on",score>=tg[i]);
+    marks[i].style.left=(tg[i]/tg[2]*100)+"%";
+  }
+  if(timed()){
+    $("limitLab").textContent="剩余时间";
+    $("timeNum").textContent=Math.max(0,Math.ceil(timeLeft));
+    $("limitUnit").textContent=" 秒";
+    $("timeFill").style.width=clamp(timeLeft/timeTotal*100,0,100)+"%";
+    $("hud").classList.toggle("danger",state==="playing"&&timeLeft<=10.5&&timeLeft>0);
+  }else{
+    $("limitLab").textContent="剩余步数";
+    $("timeNum").textContent=Math.max(0,movesLeft);
+    $("limitUnit").textContent=" 步";
+    $("timeFill").style.width=clamp(movesLeft/Math.max(1,movesTotal)*100,0,100)+"%";
+    $("hud").classList.toggle("danger",state==="playing"&&movesLeft<=4&&movesLeft>0);
+  }
+  renderGoals();
 }
 (function(){
   var bar=$("targetBar");
@@ -817,44 +1284,72 @@ function startTimer(){
   lastFrame=performance.now();
   timerId=setInterval(function(){
     var now=performance.now(), dt=(now-lastFrame)/1000; lastFrame=now;
-    if(state==="playing"){
+    if(state==="playing"&&timed()){
       timeLeft-=dt;
       var sec=Math.ceil(timeLeft);
       if(sec!==lastTickSec){
         lastTickSec=sec;
-        if(sec<=5&&sec>0){ sfxTick(); }
+        if(sec<=5&&sec>0) sfxTick();
         if(sec===10) pouSay(pick(LINES.low));
       }
       if(timeLeft<=0){
         timeLeft=0;
-        if(!busy) gameOver();
+        if(!busy) finishRound();
         /* 正在连锁就等连锁消完再结算，不吞玩家的分 */
       }
     }
     renderHUD();
-  },50);
+  },120);
 }
 function stopTimer(){ if(timerId){clearInterval(timerId);timerId=null} }
 
-/* ---------- 消除流程 ---------- */
-function key(r,c){return r*COLS+c}
-
-function expandSpecials(removeSet,protectedKeys){
+/* ============================================================
+   消除引擎
+   四连=火箭（清整行/整列） L/T 形=炸弹（3×3） 五连=彩虹罐（清同色）
+   两个道具互换=组合技；冰块消一次裂一层，锁链靠消除挣断
+   ============================================================ */
+function cellsAround(r,c,rad){
+  var out=[];
+  for(var rr=r-rad;rr<=r+rad;rr++) for(var cc=c-rad;cc<=c+rad;cc++)
+    if(inB(rr,cc)&&!isHole(rr,cc)) out.push([rr,cc]);
+  return out;
+}
+function allOfType(t){
+  var out=[];
+  grid.forEach(function(row){row.forEach(function(x){ if(x&&x.type===t) out.push(x); })});
+  return out;
+}
+function specialCells(t){
+  var cells=[], i;
+  if(t.special==="row") for(i=0;i<COLS;i++) if(!isHole(t.r,i)) cells.push([t.r,i]);
+  else if(t.special==="col") for(i=0;i<ROWS;i++) if(!isHole(i,t.c)) cells.push([i,t.c]);
+  else if(t.special==="bomb") cells=cellsAround(t.r,t.c,1);
+  else if(t.special==="rainbow"){
+    /* 被爆炸波及的彩虹罐：随机挑一种颜色全清 */
+    allOfType(rand(curTypes)).forEach(function(x){ cells.push([x.r,x.c]); });
+    cells.push([t.r,t.c]);
+  }
+  return cells;
+}
+function fireFx(t){
+  if(t.special==="row"||t.special==="col") beam(t.special,t.r,t.c);
+  else if(t.special==="bomb") shockwave(t.r,t.c,3.4);
+  else if(t.special==="rainbow"){ shockwave(t.r,t.c,8); comboBanner("彩虹罐！"); }
+  sfxBoom(); buzz(35);
+}
+function expandSpecials(removeSet,protectedKeys,skipIds){
   var queue=[];
   removeSet.forEach(function(k){
     var t=grid[Math.floor(k/COLS)][k%COLS];
-    if(t&&t.special) queue.push(t);
+    if(t&&t.special&&!(skipIds&&skipIds[t.id])) queue.push(t);
   });
   var fired={};
   while(queue.length){
     var t=queue.shift();
-    if(fired[t.id]) continue;
+    if(fired[t.id]||(skipIds&&skipIds[t.id])) continue;
     fired[t.id]=1;
-    beam(t.special,t.r,t.c); sfxBoom(); buzz(35);
-    var cells=[], i;
-    if(t.special==="row"||t.special==="cross") for(i=0;i<COLS;i++) cells.push([t.r,i]);
-    if(t.special==="col"||t.special==="cross") for(i=0;i<ROWS;i++) cells.push([i,t.c]);
-    cells.forEach(function(rc){
+    fireFx(t);
+    specialCells(t).forEach(function(rc){
       var k=key(rc[0],rc[1]);
       if(protectedKeys&&protectedKeys[k]) return;
       if(!removeSet.has(k)){
@@ -866,15 +1361,36 @@ function expandSpecials(removeSet,protectedKeys){
   }
   return removeSet;
 }
-
-async function clearTiles(removeSet,chain){
+function damageCell(r,c){
+  var k=key(r,c), changed=false;
+  if(iceMap[k]){
+    iceMap[k]--; iceBroken++; changed=true;
+    iceShards(r,c);
+    beep(2100,.1,"triangle",.09); beep(2700,.12,"sine",.07,.04);
+    if(iceMap[k]<=0) delete iceMap[k];
+    else floatText(r,c,"冰裂了","#a8dcff",15);
+  }
+  if(chainMap[k]){
+    delete chainMap[k]; changed=true;
+    floatText(r,c,"锁链断了","#d9cdf7",15);
+    beep(740,.12,"square",.06); beep(520,.14,"square",.05,.05);
+  }
+  return changed;
+}
+async function clearTiles(removeSet){
   var tiles=[];
   removeSet.forEach(function(k){
     var t=grid[Math.floor(k/COLS)][k%COLS];
     if(t) tiles.push(t);
   });
   if(!tiles.length) return 0;
-  tiles.forEach(function(t){ t.el.classList.add("clearing"); particles(t); });
+  var cellsChanged=false;
+  tiles.forEach(function(t){
+    t.el.classList.add("clearing"); particles(t);
+    if(t.type!==RAINBOW) collected[t.type]++;
+    if(damageCell(t.r,t.c)) cellsChanged=true;
+  });
+  if(cellsChanged) renderCells();
   cleared+=tiles.length;
   await sleep(290);
   tiles.forEach(function(t){
@@ -883,23 +1399,29 @@ async function clearTiles(removeSet,chain){
   });
   return tiles.length;
 }
-
 async function applyGravity(){
   var moved=false;
   for(var c=0;c<COLS;c++){
-    var write=ROWS-1, r;
-    for(r=ROWS-1;r>=0;r--){
-      if(grid[r][c]){
-        var t=grid[r][c];
-        if(write!==r){ grid[write][c]=t; grid[r][c]=null; t.r=write; moved=true; }
-        write--;
+    var r=ROWS-1;
+    while(r>=0){
+      if(isHole(r,c)){ r--; continue; }
+      /* 一段连续的非洞格子单独下落，烟囱下面的块不会穿过烟囱 */
+      var segBottom=r;
+      while(r>=0&&!isHole(r,c)) r--;
+      var segTop=r+1, write=segBottom, i;
+      for(i=segBottom;i>=segTop;i--){
+        if(grid[i][c]){
+          var t=grid[i][c];
+          if(write!==i){ grid[write][c]=t; grid[i][c]=null; t.r=write; moved=true; }
+          write--;
+        }
       }
-    }
-    var missing=write+1;
-    for(r=write;r>=0;r--){
-      var nt=makeTile(rand(TYPES.length),r,c);
-      place(nt,true,r-missing-0.4);
-      grid[r][c]=nt; moved=true;
+      var missing=write-segTop+1;
+      for(i=write;i>=segTop;i--){
+        var nt=makeTile(rand(curTypes),i,c);
+        place(nt,true,i-missing-0.4);
+        grid[i][c]=nt; moved=true;
+      }
     }
   }
   if(!moved) return;
@@ -908,38 +1430,71 @@ async function applyGravity(){
   await sleep(285);
 }
 
-async function resolveBoard(swapCells,firstBlast){
+/* 找 L / T 形：同色横组和竖组交叉 */
+function findIntersections(groups){
+  var out=[];
+  groups.forEach(function(h){
+    if(h.dir!=="h") return;
+    groups.forEach(function(v){
+      if(v.dir!=="v"||v.type!==h.type) return;
+      h.cells.forEach(function(rc){
+        if(v.cells.some(function(x){return x[0]===rc[0]&&x[1]===rc[1]}))
+          out.push({r:rc[0],c:rc[1],type:h.type});
+      });
+    });
+  });
+  return out;
+}
+
+async function resolveBoard(swapCells,blastSet,skipIds){
   var chain=0;
-  var blast=firstBlast||null;
+  var blast=blastSet||null, skip=skipIds||null;
   while(true){
     var groups=blast?[]:findGroups(typeGrid());
     if(!blast&&!groups.length) break;
     chain++;
     maxCombo=Math.max(maxCombo,chain);
     var removeSet=new Set(), protectedKeys={}, creations=[];
-    var bonus=0, timeBonus=0, madeCross=false, madeLine=false;
+    var bonus=0, timeBonus=0, madeKind=null;
 
     if(blast){
-      blast.forEach(function(t){ if(grid[t.r]&&grid[t.r][t.c]===t) removeSet.add(key(t.r,t.c)); });
+      blast.forEach(function(k){ if(grid[Math.floor(k/COLS)][k%COLS]) removeSet.add(k); });
       blast=null;
       bonus+=300;
     }else{
-      /* 四连/五连先定道具落点，长组优先 */
-      var sorted=groups.slice().sort(function(a,b){return b.cells.length-a.cells.length});
-      sorted.forEach(function(g){
-        if(g.cells.length<4) return;
-        var origin=null;
+      function addCreation(r,c,kind,type){
+        var k=key(r,c);
+        if(protectedKeys[k]) return false;
+        protectedKeys[k]=1;
+        creations.push({r:r,c:c,kind:kind,type:kind==="rainbow"?RAINBOW:type});
+        return true;
+      }
+      function originOf(g){
         if(swapCells) for(var i=0;i<swapCells.length;i++){
           var s=swapCells[i];
-          if(g.cells.some(function(rc){return rc[0]===s[0]&&rc[1]===s[1]})){ origin=s; break; }
+          if(g.cells.some(function(rc){return rc[0]===s[0]&&rc[1]===s[1]})) return s;
         }
-        if(!origin) origin=g.cells[Math.floor(g.cells.length/2)];
-        if(protectedKeys[key(origin[0],origin[1])]) return;
-        var kind=g.cells.length>=5?"cross":(g.dir==="h"?"row":"col");
-        protectedKeys[key(origin[0],origin[1])]=1;
-        creations.push({r:origin[0],c:origin[1],kind:kind,type:g.type});
-        if(kind==="cross"){ madeCross=true; bonus+=1000; timeBonus+=4; }
-        else{ madeLine=true; bonus+=400; timeBonus+=2; }
+        return g.cells[Math.floor(g.cells.length/2)];
+      }
+      /* 优先级：五连彩虹罐 > L/T 炸弹 > 四连火箭 */
+      groups.filter(function(g){return g.cells.length>=5}).forEach(function(g){
+        var o=originOf(g);
+        if(addCreation(o[0],o[1],"rainbow",g.type)){ madeKind="rainbow"; bonus+=1200; timeBonus+=4; }
+      });
+      findIntersections(groups).forEach(function(x){
+        if(addCreation(x.r,x.c,"bomb",x.type)){
+          if(madeKind!=="rainbow") madeKind="bomb";
+          bonus+=700; timeBonus+=3;
+        }
+      });
+      groups.filter(function(g){return g.cells.length===4}).forEach(function(g){
+        /* 这一组已经在交叉点出过炸弹，就不再出火箭了 */
+        if(g.cells.some(function(rc){return protectedKeys[key(rc[0],rc[1])]})) return;
+        var o=originOf(g);
+        if(addCreation(o[0],o[1],g.dir==="h"?"row":"col",g.type)){
+          if(!madeKind) madeKind="rocket";
+          bonus+=400; timeBonus+=2;
+        }
       });
       groups.forEach(function(g){
         g.cells.forEach(function(rc){
@@ -949,62 +1504,97 @@ async function resolveBoard(swapCells,firstBlast){
       });
     }
     swapCells=null;
-    expandSpecials(removeSet,protectedKeys);
+    expandSpecials(removeSet,protectedKeys,skip);
+    skip=null;
 
-    /* 计分：每块 100 × 连锁倍数，块越多单价越高 */
     var n=removeSet.size;
+    if(!n&&!creations.length) break;
+    /* 连锁奖励：倍数、额外能量、限时关加时间，4 连锁起还掉技能能量雨 */
     var gained=Math.round((n*100+Math.max(0,n-3)*40+bonus)*chain/10)*10;
     addScore(gained);
+    gainEnergy(n+(chain-1)*3+(chain>=4?6:0));
     if(chain>=2) timeBonus+=1;
-    if(chain>=4) timeBonus+=1;
+    if(chain>=4) timeBonus+=2;
 
     var anchor=null;
     removeSet.forEach(function(k){ if(!anchor) anchor=[Math.floor(k/COLS),k%COLS]; });
     if(creations.length) anchor=[creations[0].r,creations[0].c];
     if(anchor){
       floatText(anchor[0],anchor[1],"+"+gained.toLocaleString("zh-CN"),chain>=3?"#ffcf5c":"#ffe9b8",chain>=3?27:21);
-      if(timeBonus>0) setTimeout(function(){addTime(timeBonus,Math.max(0,anchor[0]-1),anchor[1])},130);
+      if(timeBonus>0&&timed()) (function(tb,a){ setTimeout(function(){addTime(tb,Math.max(0,a[0]-1),a[1])},130); })(timeBonus,anchor);
+      if(chain>=4) floatText(Math.min(7,anchor[0]+1),anchor[1],"技能能量 +6","#5ff2d4",16);
     }
     sfxPop(chain,n);
     if(chain===2) comboBanner("连锁 ×2");
     else if(chain===3) comboBanner("连锁 ×3 !");
     else if(chain===4) comboBanner("四连锁 !!");
     else if(chain>=5) comboBanner(chain+" 连锁 !!!");
-    if(madeCross){ sfxSpecial(); pouSay(pick(LINES.cross),"wow"); }
-    else if(madeLine){ sfxSpecial(); pouSay(pick(LINES.special),"happy"); }
+    if(madeKind==="rainbow"){ sfxSpecial(); pouSay("五连！彩虹罐出来了，拿它和任意一块交换，同色全消","wow"); }
+    else if(madeKind==="bomb"){ sfxSpecial(); pouSay("L 形炸弹！滑一下它，3×3 一起炸","wow"); }
+    else if(madeKind==="rocket"){ sfxSpecial(); pouSay(pick(LINES.special),"happy"); }
     else if(chain>=3) pouSay(pick(LINES.chain),"wow");
     else if(chain===2) pouSay(pick(LINES.chain),"happy");
-    else if(Math.random()<.3) pouSay(pick(LINES.good),"happy");
+    else if(Math.random()<.25) pouSay(pick(LINES.good),"happy");
     buzz(chain>=3?30:12);
 
-    await clearTiles(removeSet,chain);
-    /* 道具在原地诞生 */
+    await clearTiles(removeSet);
+    var cellDirty=false;
     creations.forEach(function(cr){
       var t=grid[cr.r][cr.c];
       if(t){
+        if(damageCell(cr.r,cr.c)) cellDirty=true;
         t.type=cr.type; t.special=cr.kind; renderTile(t);
         t.el.classList.add("born");
         setTimeout(function(){t.el.classList.remove("born")},420);
       }
     });
+    if(cellDirty) renderCells();
     await applyGravity();
+    renderHUD();
   }
-  /* 没路可走就洗牌 */
-  if(state==="playing"&&timeLeft>0&&!currentMove()){
+  if(state==="playing"&&!currentMove()){
     pouSay(pick(LINES.shuffle),"happy");
-    toast("没路啦，Pou 帮你洗牌");
+    toast("没路啦，Pou 免费帮你洗牌");
     await shuffleBoard();
   }
   return chain;
 }
 
+/* 传送带：每走完一步整行右移一格，移完自己再结算一次连锁 */
+async function runBelt(){
+  if(beltRow==null||state!=="playing") return;
+  var cols=[];
+  for(var c=0;c<COLS;c++) if(!isHole(beltRow,c)&&grid[beltRow][c]) cols.push(c);
+  if(cols.length<2) return;
+  var tiles=cols.map(function(c){return grid[beltRow][c]});
+  tiles.forEach(function(t,i){
+    var nc=cols[(i+1)%cols.length];
+    t.c=nc; grid[beltRow][nc]=t;
+    if(i===tiles.length-1){
+      /* 最右边的绕回最左边，淡出再淡入，不横穿整个棋盘 */
+      t.el.style.transition="opacity .16s ease";
+      t.el.style.opacity="0";
+      setTimeout(function(){
+        place(t,true); t.el.style.transition="opacity .2s ease"; t.el.style.opacity="1";
+        setTimeout(function(){ t.el.style.transition=""; t.el.style.opacity=""; },230);
+      },170);
+    }else place(t);
+  });
+  beep(300,.18,"triangle",.07); beep(380,.18,"triangle",.06,.08);
+  await sleep(330);
+  if(findGroups(typeGrid()).length){
+    pouSay("传送带送来连锁啦，喵！","wow");
+    await resolveBoard(null,null);
+  }
+}
+
 async function shuffleBoard(){
   var tiles=[];
   grid.forEach(function(row){row.forEach(function(t){if(t)tiles.push(t)})});
-  tiles.forEach(function(t){ t.el.querySelector(".in").style.transform="scale(.1) rotate(90deg)"; });
+  tiles.forEach(function(t){ var i=t.el.querySelector(".in"); if(i) i.style.transform="scale(.1) rotate(90deg)"; });
   await sleep(200);
   var types=newTypeGrid(), guard=0;
-  while(!findMoveIn(types,null)&&guard++<60) types=newTypeGrid();
+  while(!findMoveIn(types,null)&&guard++<80) types=newTypeGrid();
   tiles.forEach(function(t){
     if(!t.special) t.type=types[t.r][t.c];
     renderTile(t);
@@ -1014,40 +1604,214 @@ async function shuffleBoard(){
   sfxSpecial();
   await sleep(240);
 }
-
 function swapInGrid(a,b){
   grid[a.r][a.c]=b; grid[b.r][b.c]=a;
   var r=a.r,c=a.c; a.r=b.r; a.c=b.c; b.r=r; b.c=c;
   place(a); place(b);
 }
 
+/* ---------- 组合技：两个道具互换 ---------- */
+function comboBlast(a,b){
+  /* a、b 已经换完位置，以 b 的落点为中心 */
+  var set=new Set(), skip={}, r=b.r, c=b.c, i;
+  function add(rr,cc){ if(inB(rr,cc)&&!isHole(rr,cc)) set.add(key(rr,cc)); }
+  var kinds=[a.special,b.special].sort().join("+");
+  skip[a.id]=1; skip[b.id]=1;
+  if(a.special==="rainbow"&&b.special==="rainbow"){
+    grid.forEach(function(row,rr){row.forEach(function(t,cc){ if(t) add(rr,cc); })});
+    comboBanner("双彩虹！全屏！"); shockwave(3.5,3.5,11);
+    pouSay("两个彩虹罐碰一起了，整个屋顶都亮了！","wow");
+    return {set:set,skip:skip};
+  }
+  if(a.special==="rainbow"||b.special==="rainbow"){
+    var rb=a.special==="rainbow"?a:b, other=rb===a?b:a;
+    /* 彩虹罐+道具：那种颜色全部变成火箭/炸弹，然后一起引爆 */
+    var victims=allOfType(other.type);
+    victims.forEach(function(t,idx){
+      t.special=other.special==="bomb"?"bomb":(idx%2?"row":"col");
+      renderTile(t); set.add(key(t.r,t.c));
+      delete skip[t.id];
+    });
+    set.add(key(rb.r,rb.c)); skip[rb.id]=1;
+    comboBanner("彩虹组合技！");
+    pouSay("彩虹罐把"+TYPES[other.type].name+"全变成道具了，看好了！","wow");
+    return {set:set,skip:skip,delay:420};
+  }
+  if(kinds.indexOf("bomb")>=0&&a.special==="bomb"&&b.special==="bomb"){
+    cellsAround(r,c,2).forEach(function(rc){add(rc[0],rc[1])});
+    comboBanner("双炸弹！"); shockwave(r,c,6);
+    pouSay("双炸弹，5×5 一锅端！","wow");
+  }else if(a.special==="bomb"||b.special==="bomb"){
+    for(i=-1;i<=1;i++){
+      for(var cc=0;cc<COLS;cc++) add(r+i,cc);
+      for(var rr=0;rr<ROWS;rr++) add(rr,c+i);
+    }
+    comboBanner("炸弹火箭！"); beam("cross",r,c); shockwave(r,c,5);
+    pouSay("炸弹加火箭，三行三列一起清！","wow");
+  }else{
+    for(i=0;i<COLS;i++) add(r,i);
+    for(i=0;i<ROWS;i++) add(i,c);
+    comboBanner("十字火箭！"); beam("cross",r,c);
+    pouSay("两个火箭，十字全清！","wow");
+  }
+  add(a.r,a.c); add(b.r,b.c);
+  sfxBoom(); buzz([40,40,60]);
+  return {set:set,skip:skip};
+}
+
+async function spendMoveAndSettle(){
+  if(!timed()) movesLeft=Math.max(0,movesLeft-1);
+  renderHUD();
+  await runBelt();
+  renderHUD();
+}
+async function afterAction(){
+  busy=false;
+  resetIdle();
+  if(state!=="playing") return;
+  if(curLevel&&goalsDone()){ finishRound(); return; }
+  if(timed()&&timeLeft<=0) finishRound();
+  else if(!timed()&&movesLeft<=0) finishRound();
+}
+
 async function trySwap(a,b){
   if(busy||state!=="playing"||!a||!b) return;
-  busy=true; clearHints(); resetIdle();
-  deselect();
+  if(isChained(a.r,a.c)||isChained(b.r,b.c)){
+    sfxBad(); buzz(18);
+    var locked=isChained(a.r,a.c)?a:b;
+    locked.el.classList.add("shake");
+    setTimeout(function(){locked.el.classList.remove("shake")},330);
+    pouSay("锁链锁住啦，滑不动。消掉它本身就能挣断","happy");
+    return;
+  }
+  busy=true; clearHints(); resetIdle(); deselect();
   sfxSwap();
   swapInGrid(a,b);
   await sleep(255);
   var specials=[a,b].filter(function(t){return t.special});
-  if(specials.length){
-    /* 滑动道具直接触发，爽快优先 */
-    pouSay(specials.some(function(t){return t.special==="cross"})?"十字金罐，炸！":"整行清掉，喵！","wow");
-    await resolveBoard(null,specials);
+  var valid=true;
+  if(specials.length===2){
+    var combo=comboBlast(a,b);
+    if(combo.delay) await sleep(combo.delay);
+    await resolveBoard(null,combo.set,combo.skip);
+  }else if(specials.length===1){
+    var sp=specials[0], other=sp===a?b:a;
+    if(sp.special==="rainbow"){
+      var set=new Set(), skip={}; skip[sp.id]=1;
+      allOfType(other.type).forEach(function(t){ set.add(key(t.r,t.c)); });
+      set.add(key(sp.r,sp.c));
+      comboBanner("彩虹罐！"); shockwave(sp.r,sp.c,8);
+      pouSay(TYPES[other.type].name+"全没了，彩虹罐就是厉害","wow");
+      await resolveBoard(null,set,skip);
+    }else{
+      pouSay(sp.special==="bomb"?"炸弹引爆，喵！":"火箭发射！","wow");
+      var s2=new Set(); s2.add(key(sp.r,sp.c));
+      await resolveBoard(null,s2,null);
+    }
   }else if(findGroups(typeGrid()).length){
     await resolveBoard([[a.r,a.c],[b.r,b.c]],null);
   }else{
+    valid=false;
     sfxBad(); buzz(18);
     a.el.classList.add("shake"); b.el.classList.add("shake");
     swapInGrid(a,b);
     await sleep(255);
     a.el.classList.remove("shake"); b.el.classList.remove("shake");
   }
-  busy=false;
-  resetIdle();
-  if(state==="playing"&&timeLeft<=0) gameOver();
+  if(valid) await spendMoveAndSettle();
+  await afterAction();
 }
 
-/* ---------- 输入：滑动 + 点选 ---------- */
+/* ---------- 方块技能 ---------- */
+function cancelSkill(){
+  skillMode=null;
+  if(swapFirst){ swapFirst.el.classList.remove("sel"); swapFirst=null; }
+  renderSkillBar();
+}
+async function onSkillTap(id){
+  if(state!=="playing"||busy) return;
+  var d=SKILL_DEFS.filter(function(x){return x.id===id})[0];
+  if(skillMode===id){ cancelSkill(); pouSay("技能先收起来了"); return; }
+  if(!skills[id]||skills[id].uses<=0){
+    sfxBad();
+    toast(d.name+"还没攒满，再消 "+(d.need-skills[id].energy)+" 块就有 1 次");
+    pouSay("消除就能给技能充能，绿条满了就多 1 次");
+    return;
+  }
+  cancelSkill(); deselect(); clearHints();
+  if(!d.aim){ await useInstantSkill(id); return; }
+  skillMode=id; renderSkillBar();
+  pouSay(d.desc+"。再点一次技能可以取消","happy");
+  beep(880,.1,"sine",.1);
+}
+async function useInstantSkill(id){
+  busy=true;
+  skills[id].uses--; renderSkillBar();
+  if(id==="shuffle"){
+    pouSay("Pou 把棋盘洗一洗，道具都给你留着","happy");
+    await shuffleBoard();
+  }else if(id==="plus"){
+    if(timed()){ timeLeft=Math.min(timeLeft+10,120); comboBanner("+10 秒"); }
+    else{ movesLeft+=5; movesTotal+=5; comboBanner("+5 步"); }
+    pouSay(timed()?"多给你 10 秒，冲呀":"多给你 5 步，慢慢想","wow");
+    sfxSpecial(); buzz(30);
+  }
+  renderHUD();
+  await afterAction();
+}
+async function executeSkillOn(id,t){
+  /* 任意换要选两块 */
+  if(id==="swap"&&!swapFirst){
+    swapFirst=t; t.el.classList.add("sel");
+    pouSay("选好第一块了，再点任意一块跟它交换");
+    beep(760,.09,"sine",.09);
+    return;
+  }
+  busy=true;
+  skills[id].uses--;
+  var first=swapFirst;
+  cancelSkill(); renderSkillBar(); clearHints();
+  var set=new Set();
+  if(id==="paw"){
+    cellsAround(t.r,t.c,1).forEach(function(rc){ set.add(key(rc[0],rc[1])); });
+    shockwave(t.r,t.c,3.6); pouSay("Pou 一爪拍下去！","wow");
+    await resolveBoard(null,set,null);
+  }else if(id==="yarn"){
+    for(var c=0;c<COLS;c++) if(!isHole(t.r,c)) set.add(key(t.r,c));
+    beam("row",t.r,t.c); pouSay("大毛线球滚过去了，整行清空","wow");
+    await resolveBoard(null,set,null);
+  }else if(id==="bell"){
+    if(t.type===RAINBOW){ set.add(key(t.r,t.c)); }
+    else allOfType(t.type).forEach(function(x){ set.add(key(x.r,x.c)); });
+    shockwave(t.r,t.c,8);
+    pouSay("铃铛一震，"+TYPES[t.type].name+"全消失了","wow");
+    sfxSpecial();
+    await resolveBoard(null,set,null);
+  }else if(id==="can"){
+    for(var i=-1;i<=1;i++){
+      for(var cc=0;cc<COLS;cc++) if(inB(t.r+i,cc)&&!isHole(t.r+i,cc)) set.add(key(t.r+i,cc));
+      for(var rr=0;rr<ROWS;rr++) if(inB(rr,t.c+i)&&!isHole(rr,t.c+i)) set.add(key(rr,t.c+i));
+    }
+    beam("cross",t.r,t.c); shockwave(t.r,t.c,6); comboBanner("金罐大爆炸！");
+    pouSay("金罐头炸了，十字三格宽！","wow");
+    await resolveBoard(null,set,null);
+  }else if(id==="swap"){
+    if(first&&first!==t){
+      sfxSwap(); swapInGrid(first,t);
+      await sleep(300);
+      pouSay("换好了，锁链也拦不住魔法","happy");
+      if(findGroups(typeGrid()).length) await resolveBoard([[first.r,first.c],[t.r,t.c]],null);
+      else if(!currentMove()) await shuffleBoard();
+    }else{
+      skills[id].uses++; /* 点了同一块，不扣次数 */
+      renderSkillBar();
+    }
+  }
+  renderHUD();
+  await afterAction();
+}
+
+/* ---------- 输入：滑动 + 点选 + 技能瞄准 ---------- */
 function deselect(){
   if(selected) selected.el.classList.remove("sel");
   selected=null;
@@ -1059,13 +1823,13 @@ function resetIdle(){
   clearTimeout(idleTimer);
   if(state!=="playing") return;
   idleTimer=setTimeout(function(){
-    if(state!=="playing"||busy) return;
+    if(state!=="playing"||busy||skillMode) return;
     var m=currentMove();
     if(m){
       m.forEach(function(rc){ var t=grid[rc[0]][rc[1]]; if(t) t.el.classList.add("hint"); });
       pouSay(pick(LINES.idle));
     }
-  },4600);
+  },5200);
 }
 var drag=null;
 boardEl.addEventListener("pointerdown",function(e){
@@ -1077,7 +1841,7 @@ boardEl.addEventListener("pointerdown",function(e){
   try{boardEl.setPointerCapture(e.pointerId)}catch(err){}
 });
 boardEl.addEventListener("pointermove",function(e){
-  if(!drag||drag.moved||e.pointerId!==drag.id) return;
+  if(!drag||drag.moved||e.pointerId!==drag.id||skillMode) return;
   var dx=e.clientX-drag.x, dy=e.clientY-drag.y;
   var cell=boardEl.clientWidth/COLS;
   if(Math.max(Math.abs(dx),Math.abs(dy))<Math.min(26,cell*.38)) return;
@@ -1092,7 +1856,7 @@ function endDrag(e){
   var t=drag.tile, wasMoved=drag.moved;
   drag=null;
   if(wasMoved||state!=="playing"||busy) return;
-  /* 点选模式 */
+  if(skillMode){ executeSkillOn(skillMode,t); return; }
   clearHints();
   if(!selected){
     selected=t; t.el.classList.add("sel"); beep(640,.08,"sine",.07);
@@ -1108,46 +1872,173 @@ boardEl.addEventListener("pointerup",endDrag);
 boardEl.addEventListener("pointercancel",function(){drag=null});
 boardEl.addEventListener("contextmenu",function(e){e.preventDefault()});
 
-/* ---------- 流程 ---------- */
+/* ---------- 关卡地图 ---------- */
 function show(id,on){ $(id).classList.toggle("on",!!on); }
-function newGame(){
-  score=0; shownScore=0; timeLeft=START_TIME; maxCombo=0; cleared=0; revives=0;
+function goalSummary(lv){
+  return lv.goals.map(function(g){
+    if(g.k==="ice") return "敲碎冰块";
+    if(g.k==="score") return g.n.toLocaleString("zh-CN")+" 分";
+    if(g.k==="fish") return "鱼干 ×"+g.n;
+    return TYPES[g.t].name+" ×"+g.n;
+  }).join(" · ");
+}
+function renderMap(){
+  var totalStars=0;
+  Object.keys(progress.stars).forEach(function(k){ totalStars+=progress.stars[k]||0; });
+  $("mapSub").innerHTML="12 关屋顶之旅，Pou 已经陪你拿到 <b>"+totalStars+" / 36 颗星</b>。点亮着的关卡继续，通关自动解锁下一关。";
+  $("mapPath").innerHTML=LEVELS.map(function(lv,i){
+    var locked=lv.id>progress.unlocked;
+    var st=progress.stars[lv.id]||0;
+    var current=!locked&&lv.id===progress.unlocked&&!st;
+    var stars=[1,2,3].map(function(n){return '<span class="'+(n<=st?"on":"")+'">★</span>'}).join("");
+    /* 蛇形走位：偶数行反过来，像真地图一样绕 */
+    var row=Math.floor(i/3), col=i%3;
+    if(row%2===1) col=2-col;
+    return '<button class="lv-node'+(locked?" locked":"")+(current?" current":"")+(lv.boss?" boss":"")+
+      '" data-lv="'+lv.id+'" style="grid-row:'+(row+1)+';grid-column:'+(col+1)+'" '+
+      'aria-label="第 '+lv.id+' 关 '+lv.name+(locked?"，还没解锁":"")+'">'+
+      (current?'<span class="pou-here">Pou 在这</span>':"")+
+      '<span class="disc">'+(locked?"🔒":(lv.boss?"👑":lv.id))+'</span>'+
+      '<span class="lv-stars">'+(locked?"":stars)+'</span>'+
+      '<span class="lv-title">'+lv.name+'</span>'+
+      '<span class="lv-goal">'+(locked?"通关上一关解锁":goalSummary(lv))+"</span></button>";
+  }).join("");
+  $("mapPath").querySelectorAll(".lv-node").forEach(function(btn){
+    btn.addEventListener("click",function(){
+      var id=+btn.dataset.lv;
+      if(id>progress.unlocked){
+        sfxBad(); toast("先通关第 "+(id-1)+" 关，这一关就会解锁");
+        return;
+      }
+      startLevel(id);
+    });
+  });
+}
+function openMap(){
+  state="ready"; busy=false; cancelSkill(); deselect(); clearHints();
+  clearTimeout(idleTimer);
+  ["startOverlay","endOverlay","pauseOverlay"].forEach(function(id){show(id,false)});
+  renderMap();
+  show("mapOverlay",true);
+}
+
+/* ---------- 流程 ---------- */
+function beginRound(){
+  score=0; shownScore=0; maxCombo=0; cleared=0; revives=0; won=false;
+  collected=[0,0,0,0,0,0,0];
   busy=false; lastTickSec=-1;
+  setupObstacles(curLevel);
   buildBoard();
-  show("startOverlay",false); show("endOverlay",false); show("pauseOverlay",false);
+  resetSkills();
+  ["startOverlay","endOverlay","pauseOverlay","mapOverlay"].forEach(function(id){show(id,false)});
   state="playing";
-  renderHUD(); startTimer(); resetIdle();
-  pouSay(pick(LINES.start),"happy");
-  comboBanner("开始！");
+  renderHUD(); renderSkillBar(); startTimer(); resetIdle();
   sfxSpecial();
 }
-function gameOver(){
+function startLevel(id){
+  curLevel=LEVELS.filter(function(l){return l.id===id})[0]||LEVELS[0];
+  curTypes=curLevel.types;
+  if(curLevel.time){ timeLeft=curLevel.time; timeTotal=curLevel.time; movesLeft=0; }
+  else{ movesLeft=curLevel.moves; movesTotal=curLevel.moves; timeLeft=0; }
+  beginRound();
+  comboBanner("第 "+curLevel.id+" 关");
+  pouSay(curLevel.tip,"happy");
+  $("hintLine").innerHTML="目标看棋盘上面 · <b>消除给技能充能</b>，绿条满了多 1 次 · 四连火箭、L 形炸弹、五连彩虹罐，两个道具互换出组合技";
+}
+function newGame(){
+  /* 限时自由模式 */
+  curLevel=null; curTypes=6;
+  timeLeft=START_TIME; timeTotal=START_TIME; movesLeft=0;
+  beginRound();
+  pouSay(pick(LINES.start),"happy");
+  comboBanner("开始！");
+  $("hintLine").innerHTML="60 秒冲分 · <b>连锁和道具能加时间</b> · 消除同样给技能充能，攒满了就用";
+}
+function restartCurrent(){
+  if(curLevel) startLevel(curLevel.id); else newGame();
+}
+function finishRound(){
   if(state!=="playing") return;
   state="ended";
-  clearTimeout(idleTimer); clearHints(); deselect();
-  best=Math.max(best,score);
-  sfxEnd(); buzz([40,60,40]);
-  var stars=TARGETS.filter(function(v){return score>=v}).length;
-  $("endTitle").textContent=stars===3?"金罐装满啦！":stars===2?"时间到，消得漂亮":stars===1?"时间到啦":"时间到，差一点点";
+  clearTimeout(idleTimer); clearHints(); deselect(); cancelSkill();
+  var stars=0, bonus=0;
+  won=!!curLevel&&goalsDone();
+  if(won){
+    /* 剩下的步数/秒数折成奖励分，再算星级 */
+    bonus=timed()?Math.floor(timeLeft)*60:movesLeft*250;
+    if(bonus>0) addScore(bonus);
+    stars=1+(score>=curLevel.star2?1:0)+(score>=curLevel.star3?1:0);
+    progress.stars[curLevel.id]=Math.max(progress.stars[curLevel.id]||0,stars);
+    progress.best[curLevel.id]=Math.max(progress.best[curLevel.id]||0,score);
+    if(curLevel.id>=progress.unlocked&&curLevel.id<LEVELS.length) progress.unlocked=curLevel.id+1;
+    saveProgress();
+    comboBanner("过关啦！");
+    sfxSpecial(); setTimeout(sfxSpecial,220); buzz([40,60,40,60,80]);
+  }else if(!curLevel){
+    stars=TARGETS.filter(function(v){return score>=v}).length;
+    best=Math.max(best,score);
+    sfxEnd(); buzz([40,60,40]);
+  }else{
+    sfxEnd(); buzz([40,60,40]);
+  }
+  shownScore=score;
+  $("endTitle").textContent=won
+    ? (stars===3?"三星通关，Pou 崇拜你！":curLevel.boss?"金罐王就是你！":"过关啦！")
+    : curLevel ? (timed()?"时间到，就差一点点":"步数用完了")
+    : (stars===3?"金罐装满啦！":stars===2?"时间到，消得漂亮":"时间到啦");
   var sEls=$("endStars").querySelectorAll(".s");
-  sEls.forEach(function(el,i){ el.classList.remove("on"); if(i<stars) void el.offsetWidth, el.classList.add("on"); });
+  sEls.forEach(function(el,i){ el.classList.remove("on"); if(i<stars){ void el.offsetWidth; el.classList.add("on"); } });
   $("finalScore").textContent=score.toLocaleString("zh-CN");
+  $("finalLab").textContent=won&&bonus>0
+    ? ("本局分数 · 含剩余"+(timed()?"时间":"步数")+"奖励 "+bonus.toLocaleString("zh-CN"))
+    : "本局分数";
   $("stCombo").textContent=maxCombo?("×"+maxCombo):"0";
   $("stCleared").textContent=cleared;
-  $("stBest").textContent=best.toLocaleString("zh-CN");
-  $("reviveBtn").querySelector("small").textContent=revives?("+30 秒接着消 · 已复活 "+revives+" 次"):"+30 秒接着消";
-  pouSay(stars>=2?"Pou 的金罐沉甸甸的，喵！":"就差一点，复活再冲 30 秒？",stars>=2?"wow":"happy");
+  $("stBest").textContent=(curLevel?Math.max(progress.best[curLevel.id]||0,score):best).toLocaleString("zh-CN");
+  $("stBestLab").textContent=curLevel?"本关最佳":"本次最佳";
+  /* 目标完成情况 */
+  $("goalResult").innerHTML=curLevel?goalList().map(function(g){
+    var done=g.got>=g.n;
+    return '<div><span class="g-ic" style="background:'+g.bg+'">'+(g.svg||g.icon)+'</span>'+g.label+
+      '<b class="'+(done?"ok":"no")+'">'+(g.k==="score"?score.toLocaleString("zh-CN")+" / "+g.n.toLocaleString("zh-CN"):g.got+" / "+g.n)+
+      (done?" ✓":"")+"</b></div>";
+  }).join(""):"";
+  var hasNext=won&&curLevel.id<LEVELS.length;
+  $("nextBtn").style.display=hasNext?"flex":"none";
+  if(hasNext) $("nextBtn").textContent="下一关 · "+LEVELS[curLevel.id].name+" ›";
+  $("reviveBtn").style.display=won?"none":"flex";
+  $("reviveBtn").querySelector("small").textContent=
+    reviveGainText()+"接着消"+(revives?" · 已复活 "+revives+" 次":"");
+  $("restartBtn2").textContent=won?"再玩一次这关":"跳过，重新开始";
+  $("reviveNote").textContent=won
+    ? (curLevel.id>=LEVELS.length?"12 关全部通关！可以回地图补三星，或者去限时自由模式冲分。":"进度和星级已经存好了，关掉页面下次打开还在。")
+    : "看满 20 秒就能点「继续游戏」，当前棋盘、目标进度和技能次数都保留，"+reviveGainText()+"。";
+  pouSay(won?(stars===3?"三星！Pou 的金罐都装不下了":"过关！下一关在地图上亮起来了")
+            :curLevel?"就差一点点，复活"+reviveGainText()+"再冲一下？"
+            :"Pou 的金罐沉甸甸的，喵！", won?"wow":"happy");
   renderHUD();
-  setTimeout(function(){ if(state==="ended") show("endOverlay",true); },420);
+  setTimeout(function(){ if(state==="ended") show("endOverlay",true); },460);
+}
+function reviveGainText(){ return timed()?"+30 秒":"+5 步"; }
+function applyRevive(){
+  if(timed()) timeLeft=REVIVE_TIME;
+  else{ movesLeft+=5; movesTotal+=5; }
 }
 function pauseGame(){
   if(state!=="playing") return;
   state="paused"; clearTimeout(idleTimer);
   show("pauseOverlay",true); renderHUD();
 }
-$("startBtn").addEventListener("click",newGame);
-$("restartBtn1").addEventListener("click",newGame);
-$("restartBtn2").addEventListener("click",newGame);
+$("startBtn").addEventListener("click",openMap);
+$("freeBtn").addEventListener("click",newGame);
+$("mapFreeBtn").addEventListener("click",newGame);
+$("restartBtn1").addEventListener("click",restartCurrent);
+$("restartBtn2").addEventListener("click",restartCurrent);
+$("pauseMapBtn").addEventListener("click",openMap);
+$("endMapBtn").addEventListener("click",openMap);
+$("nextBtn").addEventListener("click",function(){
+  if(curLevel&&curLevel.id<LEVELS.length) startLevel(curLevel.id+1);
+});
 $("pauseBtn").addEventListener("click",function(){
   if(state==="playing") pauseGame();
   else if(state==="paused"){ state="playing"; show("pauseOverlay",false); lastFrame=performance.now(); resetIdle(); }
@@ -1160,10 +2051,34 @@ document.addEventListener("visibilitychange",function(){
   if(document.hidden&&state==="playing") pauseGame();
 });
 document.addEventListener("keydown",function(e){
-  if(e.key==="Escape"||e.key===" "){
-    if(state==="playing"&&e.key==="Escape") pauseGame();
+  if(e.key==="Escape"){
+    if(skillMode) cancelSkill();
+    else if(state==="playing") pauseGame();
   }
 });
+
+/* 测试钩子：方便在控制台核对关卡判定和技能次数 */
+window.__pouTest={
+  startLevel:startLevel, newGame:newGame, gainEnergy:gainEnergy,
+  finishRound:finishRound, goalsDone:goalsDone, goalList:goalList,
+  executeSkillOn:executeSkillOn, onSkillTap:onSkillTap, trySwap:trySwap,
+  currentMove:currentMove, openMap:openMap,
+  get:function(){ return {state:state,level:curLevel&&curLevel.id,score:score,movesLeft:movesLeft,
+    timeLeft:timeLeft,won:won,collected:collected.slice(),iceTotal:iceTotal,iceBroken:iceBroken,
+    skills:JSON.parse(JSON.stringify(skills)),progress:JSON.parse(JSON.stringify(progress)),
+    beltRow:beltRow,holes:Object.keys(holes).length,chains:Object.keys(chainMap).length}; },
+  set:function(o){
+    if(o.score!=null) score=o.score;
+    if(o.movesLeft!=null) movesLeft=o.movesLeft;
+    if(o.collected) collected=o.collected;
+    if(o.iceBroken!=null) iceBroken=o.iceBroken;
+    if(o.progress){ progress=o.progress; saveProgress(); }
+    renderHUD();
+  },
+  tile:function(r,c){ return grid[r]&&grid[r][c]; },
+  grid:function(){ return grid; }
+};
+
 
 /* ============================================================
    看视频复活
@@ -1202,7 +2117,7 @@ function unlockContinue(){
   $("countPill").style.display="none";
   $("continueBtn").classList.add("on");
   $("videoSub").innerHTML="看满 20 秒啦，<b>可以继续游戏了</b>";
-  $("videoTip").textContent="点上面按钮立刻加 30 秒接着消；不点也没关系，视频播完会自动复活";
+  $("videoTip").textContent="点上面按钮立刻"+reviveGainText()+"接着消；不点也没关系，视频播完会自动复活";
   sfxTime(); buzz(30);
 }
 function openVideo(src){
@@ -1213,7 +2128,8 @@ function openVideo(src){
   show("videoErr",false);
   $("countPill").style.display="flex";
   $("continueBtn").classList.remove("on");
-  $("videoSub").innerHTML="看满 <b>20</b> 秒，就能加 30 秒继续这盘棋";
+  $("videoSub").innerHTML="看满 <b>20</b> 秒，就能"+reviveGainText()+"继续这盘棋";
+  $("continueBtn").textContent="继续游戏 · "+reviveGainText();
   $("videoTip").textContent="视频不能快进哦，Pou 在旁边陪你一起看";
   $("videoLayer").classList.add("on");
   vid.controls=false;
@@ -1239,14 +2155,14 @@ function revive(auto){
   if(!vState.active) return;
   closeVideo();
   revives++;
-  timeLeft=REVIVE_TIME;
+  applyRevive();
   lastTickSec=-1; busy=false;
   state="playing";
   lastFrame=performance.now();
   startTimer(); renderHUD(); resetIdle();
-  pouSay(auto?"视频看完啦，自动复活！再给你 30 秒":pick(LINES.revive),"wow");
-  comboBanner("+30 秒");
-  toast("复活成功，棋盘和分数都保留着");
+  pouSay(auto?"视频看完啦，自动复活！"+reviveGainText()+"，棋盘没动过":"复活啦！"+reviveGainText()+"，目标进度和技能都还在","wow");
+  comboBanner(reviveGainText());
+  toast("复活成功，棋盘、目标和技能次数都保留着");
   sfxSpecial(); buzz([30,50,30]);
   if(!currentMove()) shuffleBoard();
 }
@@ -1282,7 +2198,7 @@ vid.addEventListener("error",function(){
   }
 });
 vid.addEventListener("click",function(){
-  if(vid.muted){ vid.muted=false; $("videoTip").textContent=vState.unlocked?"点上面按钮立刻加 30 秒接着消；不点也没关系，视频播完会自动复活":"视频不能快进哦，Pou 在旁边陪你一起看"; }
+  if(vid.muted){ vid.muted=false; $("videoTip").textContent=vState.unlocked?"点上面按钮立刻"+reviveGainText()+"接着消；不点也没关系，视频播完会自动复活":"视频不能快进哦，Pou 在旁边陪你一起看"; }
   else if(vid.paused&&vState.active) vid.play().catch(function(){});
 });
 vid.addEventListener("contextmenu",function(e){e.preventDefault()});
@@ -1297,7 +2213,12 @@ $("videoBackBtn").addEventListener("click",function(){
 });
 
 /* ---------- 开场 ---------- */
+curLevel=LEVELS[0]; curTypes=curLevel.types;
+movesLeft=curLevel.moves; movesTotal=curLevel.moves;
+setupObstacles(curLevel);
+buildSkillBar();
 buildBoard();
+resetSkills();
 renderHUD();
 show("startOverlay",true);
 </script>
