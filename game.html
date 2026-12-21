@@ -65,16 +65,19 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-acti
   padding:0 14px calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 58px);
   pointer-events:none}
 #controls.on{display:flex}
+#controls{--ctl:88px;--jump:104px}
+#controls.size-m{--ctl:74px;--jump:90px}
+#controls.size-s{--ctl:62px;--jump:78px}
 .pad{display:flex;gap:14px;pointer-events:auto}
-.ctl{width:88px;height:88px;border-radius:50%;border:1.5px solid rgba(200,215,255,.35);
-  background:rgba(20,26,64,.46);color:#dbe4ff;font-size:31px;display:flex;align-items:center;
+.ctl{width:var(--ctl);height:var(--ctl);border-radius:50%;border:1.5px solid rgba(200,215,255,.35);
+  background:rgba(20,26,64,.46);color:#dbe4ff;font-size:calc(var(--ctl)*.35);display:flex;align-items:center;
   justify-content:center;backdrop-filter:blur(4px);touch-action:none;cursor:pointer;padding:0}
 .ctl.down{background:rgba(80,100,200,.55);transform:scale(.93)}
-#btnJump{width:104px;height:104px;font-family:"Yuanti SC",sans-serif;font-size:31px;color:#4a2c00;
+#btnJump{width:var(--jump);height:var(--jump);font-family:"Yuanti SC",sans-serif;font-size:calc(var(--jump)*.3);color:#4a2c00;
   border:2px solid #ffe2a0;background:radial-gradient(circle at 35% 28%,#fff0bd,#ffd35c 55%,#eda126);
   box-shadow:0 6px 22px rgba(240,170,40,.45), inset 0 -4px 8px rgba(150,90,0,.35)}
 #btnJump.down{transform:scale(.92);background:radial-gradient(circle at 35% 28%,#ffe9ae,#f5c144 55%,#dd9218)}
-@media (max-width:380px){ .ctl{width:80px;height:80px} #btnJump{width:96px;height:96px} .pad{gap:10px} }
+@media (max-width:380px){ #controls{--ctl:80px;--jump:96px} #controls.size-m{--ctl:68px;--jump:82px} #controls.size-s{--ctl:58px;--jump:72px} .pad{gap:10px} }
 @media (hover:hover) and (pointer:fine){ #controls.on{display:none} }
 
 /* ---------- overlays ---------- */
@@ -150,6 +153,92 @@ h1 .g{color:var(--gold);text-shadow:0 3px 0 #7a4a00,0 6px 0 rgba(90,55,0,.5),0 0
 #hint{position:absolute;bottom:calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 14px);
   left:0;right:0;text-align:center;font-size:12.5px;color:#7e90c9;z-index:4;pointer-events:none;display:none}
 @media (hover:hover) and (pointer:fine){ #hint.on{display:block} }
+/* ---------- 设置 / 意见反馈 ---------- */
+#gearBtn{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;z-index:11;
+  width:48px;height:48px;font-size:23px;line-height:1}
+.panelScreen{z-index:30;justify-content:center;padding:16px 14px calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 16px)}
+.panelCard{background:var(--panel);border:1px solid var(--line);border-radius:26px;width:100%;max-width:402px;
+  max-height:100%;box-shadow:0 24px 60px rgba(0,0,0,.62);display:flex;flex-direction:column;
+  overflow:hidden;animation:cardIn .38s cubic-bezier(.2,1.3,.4,1);backdrop-filter:blur(10px)}
+.panelHead{flex:none;display:flex;align-items:center;gap:10px;padding:18px 18px 12px 22px}
+.panelHead h2{font-family:"Yuanti SC",sans-serif;font-weight:700;font-size:25px;margin:0;letter-spacing:2px;color:#fff;text-align:left}
+.panelHead .sp{flex:1}
+.closeBtn{flex:none;width:44px;height:44px;border-radius:50%;cursor:pointer;background:rgba(255,255,255,.07);
+  border:1px solid rgba(200,215,255,.32);color:#dbe4ff;font-size:18px;display:flex;align-items:center;justify-content:center;padding:0}
+.closeBtn:active{transform:scale(.92)}
+.panelBody{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 20px 20px;text-align:left}
+.setRow{display:flex;align-items:center;gap:12px;padding:14px 2px;border-bottom:1px solid rgba(170,190,255,.13)}
+.setRow .lab{flex:1;min-width:0}
+.setRow .lab b{display:block;font-size:16px;color:#fff;font-weight:700}
+.setRow .lab span{display:block;font-size:12.5px;color:#93a5dd;margin-top:3px;line-height:1.45}
+.setBlock{padding:14px 2px 16px;border-bottom:1px solid rgba(170,190,255,.13)}
+.setBlock .lab b{display:block;font-size:16px;color:#fff;font-weight:700}
+.setBlock .lab span{display:block;font-size:12.5px;color:#93a5dd;margin-top:3px;line-height:1.45}
+.switch{flex:none;width:58px;height:34px;border-radius:999px;border:1px solid rgba(200,215,255,.35);
+  background:rgba(255,255,255,.08);cursor:pointer;position:relative;padding:0;transition:background .2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;
+  background:#aebfff;transition:transform .2s,background .2s;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+.switch[aria-checked="true"]{background:rgba(240,169,46,.85);border-color:#ffe2a0}
+.switch[aria-checked="true"]::after{transform:translateX(24px);background:#fff6d8}
+.seg{display:flex;gap:7px;margin-top:11px}
+.seg button{flex:1;min-height:48px;border-radius:15px;cursor:pointer;font:inherit;font-size:15px;font-weight:700;
+  color:#c3cffb;background:rgba(255,255,255,.05);border:1.5px solid rgba(170,190,255,.22);padding:6px 2px}
+.seg button small{display:block;font-size:10.5px;font-weight:500;color:#7e90c9;margin-top:2px}
+.seg button.sel{color:#4a2c00;background:radial-gradient(circle at 50% 0%,#fff3c8,#ffd35c 60%,#eda126);
+  border-color:#ffe2a0;box-shadow:0 5px 16px rgba(240,170,40,.35)}
+.seg button.sel small{color:#7a5200}
+.seg button:active{transform:scale(.96)}
+#feedbackEntry{width:100%;margin-top:18px;display:flex;align-items:center;gap:13px;text-align:left;cursor:pointer;
+  font:inherit;color:var(--ink);background:rgba(66,48,10,.5);border:1.5px solid rgba(255,211,92,.55);
+  border-radius:19px;padding:14px 16px;min-height:70px}
+#feedbackEntry:active{transform:scale(.98)}
+#feedbackEntry .ic{flex:none;width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:20px;background:radial-gradient(circle at 35% 28%,#fff0bd,#ffd35c 55%,#eda126);color:#4a2c00}
+#feedbackEntry b{display:block;font-size:17px;color:#fff}
+#feedbackEntry span{display:block;font-size:12.5px;color:#e5d3a2;margin-top:3px;line-height:1.45}
+#feedbackEntry .arr{margin-left:auto;color:var(--gold);font-size:22px}
+#feedbackScreen .panelCard{height:100%;max-height:780px}
+#commentsBox{flex:1;min-height:120px;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:2px 16px 10px;text-align:left;overscroll-behavior:contain}
+.comment{display:flex;gap:10px;padding:12px 4px;border-bottom:1px solid rgba(170,190,255,.12)}
+.comment:last-child{border-bottom:none}
+.comment.mine{background:rgba(255,211,92,.08);border-radius:15px;border:1px solid rgba(255,211,92,.35);padding:12px 10px;margin:4px 0}
+.avatar{flex:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.comment .cb{flex:1;min-width:0}
+.comment .meta{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.comment .nm{font-size:14px;font-weight:800;color:#ffe9a8;overflow-wrap:anywhere}
+.comment .tm{font-size:11px;color:#7e90c9}
+.comment .msg{font-size:15px;line-height:1.6;color:#eef1ff;margin-top:3px;white-space:pre-wrap;overflow-wrap:anywhere;
+  user-select:text;-webkit-user-select:text}
+.commentsState{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  text-align:center;padding:38px 22px;color:#a9b8ea;font-size:14px;line-height:1.7}
+.commentsState .big{font-size:34px;line-height:1}
+.commentsState b{color:#fff;font-size:16px}
+.spinner{width:34px;height:34px;border-radius:50%;border:3px solid rgba(200,215,255,.22);
+  border-top-color:var(--gold);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#feedbackForm{flex:none;border-top:1px solid rgba(170,190,255,.18);background:rgba(10,13,36,.55);
+  padding:13px 16px 16px;text-align:left}
+#feedbackForm input,#feedbackForm textarea{width:100%;font:inherit;font-size:16px;color:#fff;
+  background:rgba(255,255,255,.07);border:1.5px solid rgba(170,190,255,.28);border-radius:15px;
+  padding:11px 14px;outline:none;user-select:text;-webkit-user-select:text;resize:none}
+#feedbackForm input{height:48px}
+#feedbackForm textarea{height:82px;line-height:1.5;margin-top:9px}
+#feedbackForm input:focus,#feedbackForm textarea:focus{border-color:var(--gold);background:rgba(255,255,255,.1)}
+#feedbackForm ::placeholder{color:#7183b8}
+.formRow{display:flex;align-items:center;gap:10px;margin-top:10px}
+#charCount{font-size:12px;color:#7e90c9;font-variant-numeric:tabular-nums;white-space:nowrap}
+#formHint{flex:1;font-size:12.5px;color:#93a5dd;line-height:1.4}
+#formHint.err{color:#ff9d8a}
+#formHint.ok{color:#8fe8d0}
+#postBtn{flex:none;font-family:"Yuanti SC",sans-serif;font-size:18px;letter-spacing:2px;color:#4a2c00;
+  border:2px solid #ffe2a0;border-radius:999px;padding:10px 26px;min-height:50px;cursor:pointer;
+  background:radial-gradient(circle at 50% 0%,#fff3c8,#ffd35c 55%,#eda126);
+  box-shadow:0 6px 20px rgba(240,170,40,.4)}
+#postBtn:disabled{opacity:.42;box-shadow:none;cursor:default}
+#postBtn:not(:disabled):active{transform:scale(.95)}
+@media (prefers-reduced-motion:reduce){ .spinner{animation-duration:1.6s} .panelCard{animation:none} }
 /* ---------- 看视频复活 ---------- */
 #videoScreen{padding:0;background:#000;z-index:20;justify-content:flex-start}
 #reviveVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;pointer-events:none}
@@ -225,6 +314,7 @@ h1 .g{color:var(--gold);text-shadow:0 3px 0 #7a4a00,0 6px 0 rgba(90,55,0,.5),0 0
   <div id="hint">← → 移动　·　空格跳，连按二段跳　·　P 暂停</div>
 
   <div class="overlay" id="startScreen">
+    <button class="iconbtn" id="gearBtn" aria-label="设置">⚙</button>
     <h1>Pou 与二黑<br>攒<span class="g">金豆</span></h1>
     <p class="tagline">月亮出来了，金豆从屋顶一路撒到银河<br>选一只猫出发，掉下去还能看视频复活接着爬</p>
     <div class="startBottom">
@@ -249,6 +339,7 @@ h1 .g{color:var(--gold);text-shadow:0 3px 0 #7a4a00,0 6px 0 rgba(90,55,0,.5),0 0
       <div class="row">
         <button class="bigbtn" id="resumeBtn">接着爬</button>
         <button class="ghostbtn" id="restartBtn1">重新开始</button>
+        <button class="ghostbtn" id="pauseSettingsBtn">⚙ 设置</button>
       </div>
     </div>
   </div>
@@ -283,6 +374,63 @@ h1 .g{color:var(--gold);text-shadow:0 3px 0 #7a4a00,0 6px 0 rgba(90,55,0,.5),0 0
       </div>
     </div>
   </div>
+  <div class="overlay dim hide panelScreen" id="settingsScreen" role="dialog" aria-modal="true" aria-label="设置">
+    <div class="panelCard">
+      <div class="panelHead"><h2>⚙ 设置</h2><span class="sp"></span>
+        <button class="closeBtn" id="settingsClose" aria-label="关闭设置">✕</button></div>
+      <div class="panelBody">
+        <div class="setRow">
+          <div class="lab"><b>音效</b><span>跳跃、吃金豆、踩乌鸦的声音</span></div>
+          <button class="switch" id="soundSwitch" role="switch" aria-checked="true" aria-label="音效开关"></button>
+        </div>
+        <div class="setRow">
+          <div class="lab"><b>震动</b><span>踩乌鸦、弹簧冲天时手机震一下</span></div>
+          <button class="switch" id="buzzSwitch" role="switch" aria-checked="true" aria-label="震动开关"></button>
+        </div>
+        <div class="setBlock">
+          <div class="lab"><b>左右按钮大小</b><span>调完立刻生效，跳键跟着一起变</span></div>
+          <div class="seg" id="sizeSeg" role="radiogroup" aria-label="左右按钮大小">
+            <button data-v="s" role="radio" aria-checked="false">小<small>不挡画面</small></button>
+            <button data-v="m" role="radio" aria-checked="false">中<small>刚刚好</small></button>
+            <button data-v="l" role="radio" aria-checked="true">大<small>拇指好按</small></button>
+          </div>
+        </div>
+        <div class="setBlock">
+          <div class="lab"><b>难度</b><span>镜头往上推的速度，推得越快越不能发呆</span></div>
+          <div class="seg" id="diffSeg" role="radiogroup" aria-label="难度">
+            <button data-v="easy" role="radio" aria-checked="false">简单<small>镜头慢慢推</small></button>
+            <button data-v="normal" role="radio" aria-checked="true">正常<small>原味节奏</small></button>
+            <button data-v="hard" role="radio" aria-checked="false">困难<small>镜头追着跑</small></button>
+          </div>
+        </div>
+        <button id="feedbackEntry">
+          <span class="ic">✎</span>
+          <span style="min-width:0"><b>意见反馈</b><span>看看大家的留言，也写下你的建议</span></span>
+          <span class="arr">›</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay dim hide panelScreen" id="feedbackScreen" role="dialog" aria-modal="true" aria-label="意见反馈评论区">
+    <div class="panelCard">
+      <div class="panelHead"><button class="closeBtn" id="feedbackBack" aria-label="返回设置" style="font-size:24px">‹</button><h2>意见反馈</h2><span class="sp"></span>
+        <button class="closeBtn" id="feedbackClose" aria-label="关闭意见反馈">✕</button></div>
+      <div id="commentsBox" aria-live="polite"></div>
+      <form id="feedbackForm">
+        <input id="fbName" type="text" maxlength="20" autocomplete="nickname"
+          placeholder="昵称（不填就是匿名玩家）" aria-label="昵称，选填，最多20字">
+        <textarea id="fbMessage" maxlength="300"
+          placeholder="想加什么玩法、哪里不好玩、按钮好不好按……都写这儿吧" aria-label="意见和建议，最多300字"></textarea>
+        <div class="formRow">
+          <span id="formHint">发出去就显示在上面的评论区里</span>
+          <span id="charCount">0/300</span>
+          <button type="submit" id="postBtn" disabled>发表</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div class="overlay hide" id="videoScreen">
     <video id="reviveVideo" playsinline webkit-playsinline preload="auto" disablepictureinpicture
       controlslist="nodownload nofullscreen noremoteplayback"></video>
@@ -368,6 +516,24 @@ var SFX={
   shieldHit:function(){tone(900,1300,.18,'sine',.14);tone(1800,2400,.22,'sine',.07,.02)},
   rescue:function(){[0,4,7,12].forEach(function(p,i){tone(587*Math.pow(2,p/12),587*Math.pow(2,p/12),.4,'triangle',.13,i*.08)})}
 };
+
+/* ---------------- 设置 ---------------- */
+var SETTINGS={sound:true,buzz:true,size:'l',diff:'normal'};
+try{
+  var savedSettings=JSON.parse(localStorage.getItem('pou-erhei-settings')||'{}');
+  if(typeof savedSettings.sound==='boolean')SETTINGS.sound=savedSettings.sound;
+  if(typeof savedSettings.buzz==='boolean')SETTINGS.buzz=savedSettings.buzz;
+  if(['s','m','l'].indexOf(savedSettings.size)>=0)SETTINGS.size=savedSettings.size;
+  if(['easy','normal','hard'].indexOf(savedSettings.diff)>=0)SETTINGS.diff=savedSettings.diff;
+}catch(e){}
+muted=!SETTINGS.sound;
+function saveSettings(){
+  try{localStorage.setItem('pou-erhei-settings',JSON.stringify(SETTINGS))}catch(e){}
+}
+function buzz(pattern){
+  if(SETTINGS.buzz&&navigator.vibrate){try{navigator.vibrate(pattern)}catch(e){}}
+}
+var DIFF_SCROLL={easy:.55,normal:1,hard:1.5};
 
 /* ---------------- state ---------------- */
 var mode='start';
@@ -528,7 +694,7 @@ function update(dt){
   cat.sy+=(1-cat.sy)*Math.min(1,dt*13);
 
   var h=Math.max(0,-cat.y/46);
-  var scroll=(runTime<2.5||scrollGrace>0)?0:Math.min(74,Math.max(0,(maxH-14)*.55)+10);
+  var scroll=(runTime<2.5||scrollGrace>0)?0:Math.min(74,Math.max(0,(maxH-14)*.55)+10)*DIFF_SCROLL[SETTINGS.diff];
   camY-=scroll*dt;
   camY=Math.min(camY,cat.y-LH*.44);
   while(genY>camY-320)genPlat();
@@ -573,19 +739,19 @@ function update(dt){
         cat.vy=jumpHeld?-980:-780;cat.cut=false;cat.jumps=1;cat.ground=null;
         cat.sx=.8;cat.sy=1.22;shake=Math.max(shake,.35);hitStop=Math.max(hitStop,.05);
         crowCombo=crowComboT>0?crowCombo+1:1;crowComboT=3.2;
-        var rw=3*crowCombo;beanCount+=rw;SFX.stomp();
+        var rw=3*crowCombo;beanCount+=rw;SFX.stomp();buzz(18);
         burst(c.x,c.yy,18+8*crowCombo,['#39406e','#5a64a0','#ffd35c'],240,.8,600,4.2);
         pop(c.x,c.yy-24,crowCombo>1?('连踩 ×'+crowCombo+'  +'+rw):'踩扁 +3',
           crowCombo>1?'#ffe9a8':'#cdd8ff',true);updateHUD();
       }else if(cat.inv<=0&&shield){
         shield=false;cat.inv=1.6;c.dead=.001;c.vy=-260;c.spin=(dx<0?1:-1)*220;
-        cat.vy=-620;cat.jumps=1;cat.ground=null;SFX.shieldHit();shake=Math.max(shake,.3);
+        cat.vy=-620;cat.jumps=1;cat.ground=null;SFX.shieldHit();buzz(20);shake=Math.max(shake,.3);
         burst(cat.x,cat.y-28,24,['#8fd4ff','#cdd8ff','#fff'],300,.7,150,4);
         pop(cat.x,cat.y-78,'护盾挡下啦!','#a8dcff',true);updateHUD(true);
       }else if(cat.inv<=0){
         cat.inv=1.4;var lose=Math.min(5,beanCount);beanCount-=lose;
         cat.vx=(dx<0?-1:1)*300;cat.vy=-380;cat.ground=null;cat.jumps=Math.max(cat.jumps,1);
-        shake=Math.max(shake,.6);SFX.hurt();SFX.meow();
+        shake=Math.max(shake,.6);SFX.hurt();SFX.meow();buzz([35,40,35]);
         burst(cat.x,cat.y-26,16,['#ffd35c','#ff8f7a'],260,.7,700,4);
         pop(cat.x,cat.y-70,lose?'金豆 -'+lose:'哎哟!','#ff9d8a',true);updateHUD();
       }
@@ -632,7 +798,7 @@ function land(p){
   var impact=cat.vy;
   if(p.type==='spring'){
     cat.y=p.y;cat.vy=-1580;cat.cut=false;cat.jumps=1;cat.ground=null;
-    cat.sx=.68;cat.sy=1.42;p.bounce=1;SFX.spring();shake=Math.max(shake,.25);
+    cat.sx=.68;cat.sy=1.42;p.bounce=1;SFX.spring();buzz(24);shake=Math.max(shake,.25);
     burst(cat.x,p.y,18,['#ff7a66','#ffd35c','#fff'],260,.65,300,4);
     pop(cat.x,p.y-30,'弹簧冲天!','#ff9d8a',true);
     return;
@@ -1358,7 +1524,7 @@ function startGame(){audio();reset();setMode('play');
 var overAt=0;
 function gameOver(){
   if(mode!=='play')return;
-  overAt=performance.now();SFX.over();
+  overAt=performance.now();SFX.over();buzz([30,50,60]);
   var sc=score(),isBest=!best||sc>best.score;
   if(isBest)best={score:sc,beans:beanCount,h:Math.floor(maxH)};
   $('stBeans').textContent=beanCount;
@@ -1385,8 +1551,8 @@ $('againBtn').addEventListener('click',startGame);
 $('restartBtn1').addEventListener('click',startGame);
 $('resumeBtn').addEventListener('click',function(){setMode('play')});
 $('pauseBtn').addEventListener('click',function(){if(mode==='play')setMode('pause')});
-$('muteBtn').addEventListener('click',function(){muted=!muted;
-  $('muteBtn').textContent=muted?'✕':'♪';$('muteBtn').style.opacity=muted?.55:1});
+$('muteBtn').addEventListener('click',function(){SETTINGS.sound=!SETTINGS.sound;
+  saveSettings();applySettings()});
 document.addEventListener('visibilitychange',function(){
   if(document.hidden&&mode==='play')setMode('pause');
   if(!document.hidden&&mode==='video'&&!videoFailed){
@@ -1546,6 +1712,210 @@ $('switchCatBtn').addEventListener('click',function(){reset();setMode('start')})
   $('videoScreen').addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
 })();
 
+/* ---------------- 设置面板 ---------------- */
+function applySettings(){
+  muted=!SETTINGS.sound;
+  $('muteBtn').textContent=muted?'✕':'♪';
+  $('muteBtn').style.opacity=muted?.55:1;
+  $('soundSwitch').setAttribute('aria-checked',SETTINGS.sound);
+  $('buzzSwitch').setAttribute('aria-checked',SETTINGS.buzz);
+  $('controls').classList.toggle('size-s',SETTINGS.size==='s');
+  $('controls').classList.toggle('size-m',SETTINGS.size==='m');
+  [['sizeSeg',SETTINGS.size],['diffSeg',SETTINGS.diff]].forEach(function(pair){
+    Array.prototype.forEach.call($(pair[0]).children,function(b){
+      var on=b.getAttribute('data-v')===pair[1];
+      b.classList.toggle('sel',on);b.setAttribute('aria-checked',on);
+    });
+  });
+}
+function anyPanelOpen(){
+  return !$('settingsScreen').classList.contains('hide')||
+         !$('feedbackScreen').classList.contains('hide');
+}
+function openSettings(){
+  if(mode==='play')setMode('pause');
+  $('feedbackScreen').classList.add('hide');
+  $('settingsScreen').classList.remove('hide');
+  applySettings();
+}
+function closePanels(){
+  $('settingsScreen').classList.add('hide');
+  $('feedbackScreen').classList.add('hide');
+}
+$('gearBtn').addEventListener('click',openSettings);
+$('pauseSettingsBtn').addEventListener('click',openSettings);
+$('settingsClose').addEventListener('click',closePanels);
+$('feedbackClose').addEventListener('click',closePanels);
+$('feedbackBack').addEventListener('click',openSettings);
+['settingsScreen','feedbackScreen'].forEach(function(id){
+  $(id).addEventListener('pointerdown',function(e){if(e.target===$(id))closePanels()});
+});
+$('soundSwitch').addEventListener('click',function(){
+  SETTINGS.sound=!SETTINGS.sound;saveSettings();applySettings();
+  if(SETTINGS.sound){audio();SFX.bean(4)}
+});
+$('buzzSwitch').addEventListener('click',function(){
+  SETTINGS.buzz=!SETTINGS.buzz;saveSettings();applySettings();
+  if(SETTINGS.buzz)buzz(24);
+});
+[['sizeSeg','size'],['diffSeg','diff']].forEach(function(pair){
+  $(pair[0]).addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('button[data-v]'):null;
+    if(!b)return;
+    SETTINGS[pair[1]]=b.getAttribute('data-v');
+    saveSettings();applySettings();buzz(10);
+    if(SETTINGS.sound){audio();SFX.bean(2)}
+  });
+});
+applySettings();
+
+/* ---------------- 意见反馈评论区 ----------------
+   留言存在后端、公开显示在这个面板里,不发任何邮箱。
+   渲染一律用 textContent 建节点,留言里的标签只会当普通文字显示。 */
+var COMMENTS_API='https://game-feedback.ttbuchiyu.workers.dev/comments';
+var commentsCache=null,myComment=null,posting=false;
+function fetchWithTimeout(url,opts,ms){
+  opts=opts||{};
+  if(window.AbortController){
+    var c=new AbortController();opts.signal=c.signal;
+    setTimeout(function(){c.abort()},ms||12000);
+  }
+  return fetch(url,opts);
+}
+function tsOf(c){
+  var t=c&&c.ts;
+  if(typeof t==='string'){var n=Number(t);t=isNaN(n)?Date.parse(t):n}
+  if(typeof t!=='number'||isNaN(t))return 0;
+  return t<1e12?t*1000:t;
+}
+function fmtTime(ts){
+  if(!ts)return '';
+  var d=new Date(ts),diff=Date.now()-ts;
+  if(diff>=0&&diff<60000)return '刚刚';
+  if(diff>=60000&&diff<3600000)return Math.floor(diff/60000)+' 分钟前';
+  function p(n){return (n<10?'0':'')+n}
+  var s=(d.getMonth()+1)+'月'+d.getDate()+'日 '+p(d.getHours())+':'+p(d.getMinutes());
+  return d.getFullYear()===new Date().getFullYear()?s:d.getFullYear()+'年'+s;
+}
+function commentsState(kind){
+  var box=$('commentsBox');box.textContent='';
+  var d=document.createElement('div');d.className='commentsState';
+  if(kind==='loading'){
+    var sp=document.createElement('div');sp.className='spinner';d.appendChild(sp);
+    var t=document.createElement('div');t.textContent='正在把大家的留言搬过来…';d.appendChild(t);
+  }else if(kind==='empty'){
+    var b=document.createElement('div');b.className='big';b.textContent='🐾';d.appendChild(b);
+    var t1=document.createElement('b');t1.textContent='还没人留言';d.appendChild(t1);
+    var t2=document.createElement('div');
+    t2.textContent='Pou 和二黑蹲在这儿等第一条意见,写在下面就行。';d.appendChild(t2);
+  }else{
+    var b2=document.createElement('div');b2.className='big';b2.textContent='🌙';d.appendChild(b2);
+    var t3=document.createElement('b');t3.textContent='评论区没加载出来';d.appendChild(t3);
+    var t4=document.createElement('div');
+    t4.textContent='可能是网络不稳,或者留言服务还在路上。你写的内容不会丢,稍等一下再试。';d.appendChild(t4);
+    var r=document.createElement('button');r.className='ghostbtn';r.textContent='重新加载';
+    r.addEventListener('click',function(){loadComments()});d.appendChild(r);
+  }
+  box.appendChild(d);
+}
+var AVATAR_COLORS=['#e08a3c','#5a8fe0','#3fae8a','#c05a8a','#7a6ae0','#d45a4a','#3aa0b8','#9a7a3c'];
+function renderComments(list){
+  if(!list.length){commentsState('empty');return}
+  var box=$('commentsBox');box.textContent='';
+  var mineMarked=false;
+  list.forEach(function(c){
+    var name=String(c.name||'匿名玩家').slice(0,20)||'匿名玩家';
+    var row=document.createElement('div');row.className='comment';
+    if(!mineMarked&&myComment&&name===myComment.name&&String(c.message)===myComment.message){
+      row.classList.add('mine');mineMarked=true;
+    }
+    var hash=0;for(var i=0;i<name.length;i++)hash=(hash*31+name.charCodeAt(i))>>>0;
+    var av=document.createElement('div');av.className='avatar';
+    av.style.background=AVATAR_COLORS[hash%AVATAR_COLORS.length];
+    av.textContent=name.charAt(0).toUpperCase();
+    var cb=document.createElement('div');cb.className='cb';
+    var meta=document.createElement('div');meta.className='meta';
+    var nm=document.createElement('span');nm.className='nm';nm.textContent=name;
+    var tm=document.createElement('span');tm.className='tm';tm.textContent=fmtTime(tsOf(c));
+    meta.appendChild(nm);meta.appendChild(tm);
+    var msg=document.createElement('div');msg.className='msg';
+    msg.textContent=String(c.message).slice(0,300);
+    cb.appendChild(meta);cb.appendChild(msg);
+    row.appendChild(av);row.appendChild(cb);box.appendChild(row);
+  });
+  box.scrollTop=0;
+}
+function fetchComments(){
+  return fetchWithTimeout(COMMENTS_API,{headers:{'Accept':'application/json'}})
+    .then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.json()})
+    .then(function(data){
+      var list=Array.isArray(data)?data:(data&&Array.isArray(data.comments)?data.comments:[]);
+      list=list.filter(function(c){return c&&typeof c.message==='string'&&c.message.trim()});
+      list.sort(function(a,b){return tsOf(b)-tsOf(a)});
+      return list;
+    });
+}
+function loadComments(){
+  commentsState('loading');
+  fetchComments().then(function(list){
+    commentsCache=list;renderComments(list);
+  }).catch(function(){
+    if(commentsCache&&commentsCache.length)renderComments(commentsCache);
+    else commentsState('error');
+  });
+}
+$('feedbackEntry').addEventListener('click',function(){
+  $('settingsScreen').classList.add('hide');
+  $('feedbackScreen').classList.remove('hide');
+  loadComments();
+});
+function syncForm(){
+  var len=$('fbMessage').value.length;
+  $('charCount').textContent=len+'/300';
+  $('postBtn').disabled=posting||!$('fbMessage').value.trim();
+}
+function formHint(txt,cls){
+  var h=$('formHint');h.textContent=txt;h.className=cls||'';
+}
+$('fbMessage').addEventListener('input',function(){
+  if($('formHint').className==='err')formHint('发出去就显示在上面的评论区里');
+  syncForm();
+});
+$('feedbackForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  if(posting)return;
+  var message=$('fbMessage').value.trim().slice(0,300);
+  if(!message){formHint('先写点意见再发表吧','err');$('fbMessage').focus();return}
+  var name=$('fbName').value.trim().slice(0,20)||'匿名玩家';
+  posting=true;$('postBtn').textContent='发表中…';syncForm();
+  formHint('正在把留言送上屋顶…');
+  fetchWithTimeout(COMMENTS_API,{
+    method:'POST',
+    headers:{'Content-Type':'application/json','Accept':'application/json'},
+    body:JSON.stringify({name:name,message:message})
+  }).then(function(r){
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    myComment={name:name,message:message,ts:Date.now()};
+    $('fbMessage').value='';
+    formHint('谢谢反馈,已经显示在评论区啦','ok');
+    commentsCache=[myComment].concat(commentsCache||[]);
+    renderComments(commentsCache);
+    buzz(16);if(SETTINGS.sound){audio();SFX.jar()}
+    /* 再拉一次后端列表对齐;拉不到也保留刚显示的这条 */
+    return fetchComments().then(function(list){
+      var has=list.some(function(c){
+        return String(c.name||'匿名玩家')===name&&String(c.message)===message});
+      commentsCache=has?list:[myComment].concat(list);
+      renderComments(commentsCache);
+    }).catch(function(){});
+  }).catch(function(){
+    formHint('没发出去,内容还留在这儿。检查下网络,再点一次发表就行','err');
+  }).then(function(){
+    posting=false;$('postBtn').textContent='发表';syncForm();
+  });
+});
+syncForm();
+
 /* ---------------- input ---------------- */
 function pressJump(){if(mode==='play'){jumpBuf=.13;jumpHeld=true}}
 function bindBtn(id,on,off){
@@ -1567,6 +1937,12 @@ cv.addEventListener('pointerdown',function(e){
 });
 cv.addEventListener('pointerup',function(){jumpHeld=false});
 window.addEventListener('keydown',function(e){
+  /* 面板开着、正在写留言时,键盘全归输入框,别把游戏开起来 */
+  var tag=e.target&&e.target.tagName;
+  if(anyPanelOpen()||tag==='INPUT'||tag==='TEXTAREA'){
+    if(e.key==='Escape'){closePanels();if(e.target.blur)e.target.blur()}
+    return;
+  }
   if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown',' '].indexOf(e.key)>=0)e.preventDefault();
   if(e.repeat)return;
   if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')input.left=true;
