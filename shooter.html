@@ -320,6 +320,15 @@ h1 .gold{color:var(--gold)}
 
 <script>
 "use strict";
+/* 访客埋点：打开时记一条，失败静默，绝不打扰游戏 */
+try{
+  fetch('https://game-feedback-52h.pages.dev/visit',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({page:'疯狂打飞机',ua:navigator.userAgent,ref:document.referrer}),
+    keepalive:true
+  }).catch(function(){});
+}catch(e){}
 /* ================= 疯狂打飞机 =================
    暹罗猫 Pou 驾驶猫耳飞机，打乌鸦 / 老鼠飞行器，掉金豆。
    单文件，无外部依赖；复活视频来自 ttbcy.github.io/game-videos/ */
