@@ -109,7 +109,7 @@ function load(){
       head.textContent=c.name+' · '+new Date(c.ts).toLocaleString('zh-CN');
       var body=document.createElement('div');body.className='body';body.textContent=c.message;
       div.appendChild(head);div.appendChild(body);
-      if(c.reply){var rep=document.createElement('div');rep.className='reply';rep.textContent='主人回复：'+c.reply;div.appendChild(rep);}
+      if(c.reply){var rep=document.createElement('div');rep.className='reply';rep.textContent='拥有两年半游戏制作经验不愿意留下姓名但外貌酷似吴彦祖的帅气作者：'+c.reply;div.appendChild(rep);}
       box.appendChild(div);
     });
   }).catch(function(){document.getElementById('comments').textContent='留言暂时加载不出来，稍后再看';});
