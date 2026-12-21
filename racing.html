@@ -623,6 +623,15 @@
 
 <script>
 "use strict";
+/* 访客埋点：打开时记一条，失败静默，绝不影响游戏 */
+try {
+  fetch("https://game-feedback-52h.pages.dev/visit", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ page: "Pou酒驾记实录", ua: navigator.userAgent, ref: document.referrer }),
+    keepalive: true
+  }).catch(function(){});
+} catch (e) {}
 /* ============================================================
    Pou酒驾记实录 —— 暹罗猫主题单文件小游戏
    伪 3D 夜行公路 / 三·四车道 / 金豆连吃 / 氮气无敌 / 看视频复活
