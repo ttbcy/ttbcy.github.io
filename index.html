@@ -115,7 +115,31 @@ var _hmt = _hmt || [];
 
   <main class="feed" id="feed"></main>
 
+  <section style="max-width:680px;margin:0 auto;padding:0 16px 30px">
+    <div style="background:#fff;border-radius:18px;box-shadow:0 2px 14px rgba(60,40,20,.08);padding:18px 20px">
+      <h2 style="font-size:18px;margin-bottom:12px">🐱 游戏意见反馈</h2>
+      <div id="game-comments" style="font-size:14px;color:#5c4a38">留言加载中…</div>
+    </div>
+  </section>
   <footer>照片会定时更新</footer>
+  <script>
+  fetch('https://game-feedback.ttbuchiyu.workers.dev/comments').then(function(r){return r.json()}).then(function(list){
+    var box=document.getElementById('game-comments');
+    if(!list.length){box.textContent='还没有留言，去游戏里留第一条吧';return;}
+    box.innerHTML='';
+    list.forEach(function(c){
+      var div=document.createElement('div');
+      div.style.cssText='padding:10px 0;border-bottom:1px solid #f0e8dc';
+      var head=document.createElement('div');
+      head.style.cssText='font-weight:600;font-size:13px;color:#8a7a68';
+      head.textContent=c.name+' · '+new Date(c.ts).toLocaleString('zh-CN');
+      var body=document.createElement('div');
+      body.style.cssText='margin-top:4px;white-space:pre-wrap;word-break:break-word';
+      body.textContent=c.message;
+      div.appendChild(head);div.appendChild(body);box.appendChild(div);
+    });
+  }).catch(function(){document.getElementById('game-comments').textContent='留言暂时加载不出来，稍后再看';});
+  </script>
 
   <div class="lightbox" id="lightbox"><img id="lightbox-img" alt=""></div>
 
