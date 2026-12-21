@@ -125,6 +125,7 @@ document.getElementById('send').addEventListener('click',function(){
   .finally(function(){btn.disabled=false;});
 });
 load();
+fetch('https://game-feedback-52h.pages.dev/visit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({page:'游戏厅主页',ua:navigator.userAgent,ref:document.referrer})}).catch(function(){});
 </script>
 </body>
 </html>
