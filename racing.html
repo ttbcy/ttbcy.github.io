@@ -85,6 +85,22 @@
   }
   #toast.show { opacity: 1; transform: translate(-50%,-50%) scale(1); }
   #toast .sub { display: block; font-size: 15px; letter-spacing: 1px; color: #ffd9a3; margin-top: 4px; }
+  #speedToast {
+    position: absolute; left: 50%; top: 30%; z-index: 26; transform: translate(-50%,-50%) scale(.82);
+    text-align: center; white-space: nowrap; pointer-events: none;
+    font-size: 27px; font-weight: 900; letter-spacing: 3px; color: #ffd23e;
+    /* 无底色大字：提示要醒目，但不能挡住远处来车 */
+    text-shadow: 0 2px 0 rgba(122,58,4,.95), 0 0 18px rgba(255,138,30,.75), 0 4px 22px rgba(0,0,0,.8);
+    opacity: 0; transition: opacity .16s, transform .16s cubic-bezier(.2,1.6,.4,1);
+  }
+  #speedToast.show { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+  #speedToast .sub { display: block; font-size: 13.5px; font-weight: 800; letter-spacing: 1px; color: #ffe1a1; margin-top: 2px; text-shadow: 0 1px 0 rgba(122,58,4,.9), 0 2px 12px rgba(0,0,0,.85); }
+  #hudSpeed.speedFlash { animation: speedFlash .85s ease; }
+  @keyframes speedFlash {
+    0% { transform: scale(1); } 30% { transform: scale(1.28); border-color: #ffd23e; color: #ffd23e; }
+    100% { transform: scale(1); }
+  }
+  @media (prefers-reduced-motion: reduce) { #speedToast { transition: opacity .16s; } #hudSpeed.speedFlash { animation: none; } }
 
   /* ---------- 换道按钮 ---------- */
   .ctl {
@@ -455,6 +471,7 @@
     <div id="skillTray"></div>
   </div>
   <div id="toast"></div>
+  <div id="speedToast" aria-live="polite"></div>
 
   <header id="topbar">
     <a id="backLink" href="games.html"><span class="chev">‹</span>返回主界面</a>
@@ -482,7 +499,7 @@
     <div id="titleBlock">
       <span id="titleBadge"><svg viewBox="0 0 100 100"><use href="#pouFace"/></svg>暹罗猫的夜行公路</span>
       <h1><span class="pou">Pou</span>酒驾记实录</h1>
-      <div id="titleSub">吃金豆选技能，穿隧道、甩警车，一路跑到天亮</div>
+      <div id="titleSub">每跑 500 米提速一档，吃金豆选技能，甩警车一路跑到天亮</div>
     </div>
     <div id="menuPanel" class="panel">
       <div id="lanePick" role="group" aria-label="选择车道数">
@@ -632,7 +649,7 @@ resize();
 const G = {
   state:"menu",            // menu | ready | play | crash | over | pause | video
   lanes:3, lane:1, laneF:1, tilt:0,
-  distance:0, speed:0, score:0, coins:0, combo:0, comboT:0,
+  distance:0, speed:0, speedStage:0, score:0, coins:0, combo:0, comboT:0,
   best:0, entities:[], particles:[], floaters:[],
   spawnIn:40, coinIn:10, nitroIn:320, safeLane:1,
   nitroT:0, shieldT:0, slowT:0, nearCd:0, shake:0, crashT:0, readyT:0,
@@ -643,6 +660,12 @@ const G = {
   chase:null, stats:null, achGot:{}, achTimer:0, phaseName:"夜晚",
 };
 const VIEW = 150;          // 可视距离（米）
+/* 车速分档：起步 24（旧 19.5），每跑满 500 米提一档 +4，
+   6500 米摸到 73.6 —— 正好是旧上限 46 的 1.6 倍（显示约 236 km/h） */
+const SPEED_START=24, SPEED_STEP=4, SPEED_MAX=73.6, SPEED_STAGE_M=500;
+const SPEED_MAX_STAGE = Math.ceil((SPEED_MAX-SPEED_START)/SPEED_STEP); // 13，封顶后不再报档
+const speedStageAt = d => clamp(Math.floor(d/SPEED_STAGE_M), 0, SPEED_MAX_STAGE);
+const cruiseSpeed = (d=G.distance) => Math.min(SPEED_MAX, SPEED_START + speedStageAt(d)*SPEED_STEP);
 const NEED = 20;           // 看视频复活需要看满的秒数
 
 
@@ -1091,9 +1114,24 @@ function toast(main, sub, ms){
   t.classList.add("show"); clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>t.classList.remove("show"), ms||1100);
 }
+let speedToastTimer=null;
+function showSpeedUp(stage){
+  const cruise=cruiseSpeed(), maxed=cruise>=SPEED_MAX, el=$("speedToast");
+  el.innerHTML = (maxed?"车速拉满！":"车速提升！")
+    +'<span class="sub">第 '+(stage+1)+' 档 · 巡航 '+Math.round(cruise*3.2)+' km/h'
+    +(maxed?" · 已到最高速":"")+"</span>";
+  el.style.top = ($("hud").getBoundingClientRect().bottom + 36) + "px"; // 贴在 HUD 下方，不压技能栏
+  el.classList.remove("show"); void el.offsetWidth; el.classList.add("show");
+  clearTimeout(speedToastTimer);
+  speedToastTimer=setTimeout(()=>el.classList.remove("show"), 1200);
+  const pill=$("hudSpeed");
+  pill.classList.remove("speedFlash"); void pill.offsetWidth; pill.classList.add("speedFlash");
+  tone(494,0,.15,"triangle",.12,659); tone(988,.1,.22,"triangle",.11);
+  if(navigator.vibrate) navigator.vibrate(18);
+}
 function resetRun(){
   G.lane = G.laneF = G.safeLane = Math.floor(G.lanes/2);
-  G.distance=0; G.speed=0; G.score=0; G.coins=0; G.combo=0; G.comboT=0;
+  G.distance=0; G.speed=0; G.speedStage=0; G.score=0; $("speedToast").classList.remove("show"); G.coins=0; G.combo=0; G.comboT=0;
   G.entities=[]; G.particles=[]; G.floaters=[];
   G.spawnIn=30; G.nitroIn=rnd(300,420); G.nitroT=0; G.shieldT=0; G.slowT=0;
   G.shake=0; G.revives=0; G.tilt=0;
@@ -1146,7 +1184,7 @@ function doCrash(what, x, y){
 function revive(how){
   closeVideo();
   // 清掉前方一段路的车辆路障，金豆留着；当前距离/分数/金豆原样保留
-  const clearTo = 62 + lv("revive")*14;
+  const clearTo = 62 + lv("revive")*14 + Math.max(0,(cruiseSpeed()-46)*1.2);
   G.entities = G.entities.filter(e => !["car","truck","barrier","tanker"].includes(e.type) || e.z>clearTo);
   G.spawnIn = Math.max(G.spawnIn, 30);
   G.chase=null; if(G.event&&G.event.type==="chase"){ G.event=null; G.nextEventAt=G.distance+rnd(400,650); paintEnvPill(); }
@@ -1232,14 +1270,34 @@ const CAR_COLORS=[
   ["#4f7fd9","#33559c"],["#3fbfae","#237a70"],["#b8bdd1","#7d84a0"],["#d95f6e","#9c3545"],
   ["#8a6fd6","#5c449c"],["#e0b84f","#a87f22"],["#5a6278","#39405a"],["#e8845a","#b0552e"],
 ];
+function nextSpawnGap(){
+  // 排与排之间先定「留给玩家多少秒」，再乘当前巡航速度换成米数：
+  // 开局约 1.44 秒一排，越跑越紧，但再快也不低于约 0.62 秒（旧上限车速时是 0.53 秒）
+  let gapT = 0.60 + 0.84*Math.exp(-G.distance/1800);
+  const inTunnel = G.event && G.event.type==="tunnel";
+  if(!inTunnel && G.weather==="fog") gapT *= 1.32;        // 雾里看不远，车就稀一点
+  else if(!inTunnel && G.weather==="rain") gapT *= 1.14;  // 路滑换道慢，多留点时间
+  if(G.event && G.event.type==="construction") gapT *= 1.14;
+  else if(G.chase) gapT *= 1.12;                           // 警车逼你换道时别再塞车
+  const cruise = cruiseSpeed();
+  return cruise*gapT + rnd(0, cruise*0.10);
+}
 function spawnRow(zPos){
   const z = zPos==null ? VIEW+8 : zPos;
-  // 安全通道每排最多挪一格，保证一定躲得过去
-  G.safeLane = clamp(G.safeLane + [-1,0,0,1][Math.floor(Math.random()*4)], 0, G.lanes-1);
-  const diff = clamp(G.distance/3800,0,1);
   const inBuild = G.event && G.event.type==="construction";
   const inTunnel = G.event && G.event.type==="tunnel";
-  const blockP = 0.52 + diff*0.3 + (G.lanes===4?0.06:0) + (inBuild?0.22:0);
+  const speedT = clamp((cruiseSpeed()-SPEED_START)/(SPEED_MAX-SPEED_START),0,1);
+  // 安全通道每排最多挪一格；车速越高、路况越差，挪动的概率越低，别出现连着几排逼你蛇皮走位的必死局面
+  const moveP = clamp(0.5 - speedT*0.18
+    - (!inTunnel && G.weather==="fog" ? 0.08 : !inTunnel && G.weather==="rain" ? 0.06 : 0)
+    - (inBuild?0.05:0), 0.22, 0.5);
+  if(Math.random()<moveP)
+    G.safeLane = clamp(G.safeLane + (Math.random()<.5?-1:1), 0, G.lanes-1);
+  const diff = clamp(G.distance/3800,0,1);
+  // 高速下少堵一点车道，难度主要来自车速本身，不靠把路堵死
+  const blockP = clamp(0.52 + diff*0.3 + (G.lanes===4?0.06:0) + (inBuild?0.22:0)
+    - speedT*0.10 - (!inTunnel && G.weather==="fog" ? 0.10 : !inTunnel && G.weather==="rain" ? 0.05 : 0),
+    0.42, 0.92);
   let placed=0;
   for(let l=0;l<G.lanes;l++){
     if(l===G.safeLane) continue;
@@ -1345,8 +1403,8 @@ function update(dt){
   }
   if(G.state!=="play") return;
 
-  /* 速度：越跑越快，氮气再冲一把，复活后短暂收油 */
-  const cruise = Math.min(46, 19.5 + G.distance*0.0062);
+  /* 速度：每 500 米提一档（平滑加速到新档，不顿挫），氮气再冲一把，复活后短暂收油 */
+  const cruise = cruiseSpeed();
   G.nitroT=Math.max(0,G.nitroT-dt); G.shieldT=Math.max(0,G.shieldT-dt);
   G.slowT=Math.max(0,G.slowT-dt); G.nearCd=Math.max(0,G.nearCd-dt);
   G.slowmoT=Math.max(0,G.slowmoT-dt); G.slowmoCd=Math.max(0,G.slowmoCd-dt);
@@ -1358,6 +1416,8 @@ function update(dt){
   G.speed = lerp(G.speed, target, Math.min(1,dt*(G.nitroT>0||G.slowmoT>0?2.6:0.85)));
   const step = G.speed*dt;
   G.distance += step; DAY.distance += step;
+  const stage = speedStageAt(G.distance);
+  if(stage > G.speedStage){ G.speedStage = stage; showSpeedUp(stage); }
   G.score += step*(G.nitroT>0?2:1)*(G.doubleT>0?2:1);
   updateEnv(dt, step);
   G.achTimer-=dt;
@@ -1377,7 +1437,7 @@ function update(dt){
   /* 躲避雷达 4 级：临撞自动换道 */
   if(lv("hint")>=4 && G.autoCd<=0 && G.nitroT<=0){
     const ahead=safeLaneAhead();
-    if(ahead && ahead.z<15 && !ahead.safe.includes(G.lane)){
+    if(ahead && ahead.z<Math.max(15,G.speed*0.38) && !ahead.safe.includes(G.lane)){
       const dest=ahead.safe.sort((a,b)=>Math.abs(a-G.lane)-Math.abs(b-G.lane))[0];
       changeLane(Math.sign(dest-G.lane)); G.autoCd=6;
       const m0=metrics();
@@ -1389,13 +1449,14 @@ function update(dt){
   G.spawnIn-=step; G.nitroIn-=step;
   if(G.spawnIn<=0){
     spawnRow();
-    G.spawnIn = clamp(31-G.distance*0.0013,21.5,31) + rnd(0,6);
+    G.spawnIn = nextSpawnGap();
   }
 
   const m=metrics();
   for(const e of G.entities){
-    e.z -= step;
+    const pz = e.z; e.z -= step;
     if(e.dead || e.type==="cone") continue;
+    const crosses = (lo,hi) => e.z<hi && pz>lo; // 本帧位移扫没扫过判定区
     if(e.fl==null) e.fl=e.lane;
     /* 金豆磁铁：范围内的豆子自己飞过来 */
     if(e.type==="coin" && lv("magnet") && e.z<12+lv("magnet")*5 && e.z>-2
@@ -1409,7 +1470,7 @@ function update(dt){
       return { x:laneX(e.type==="coin"?e.fl:e.lane,pr,m), y:m.baseY-m.laneW0*.42 };
     };
     if(e.type==="coin"){
-      if(e.z<2.2 && e.z>-2.4 && dl<0.62){
+      if(crosses(-2.4,2.2) && dl<0.62){
         const {x,y}=grab();
         G.coins++; DAY.coins++; G.combo++;
         G.comboT=2.6+lv("combo")*0.7;
@@ -1423,7 +1484,7 @@ function update(dt){
         else if(G.combo>0 && G.combo%10===0) toast("连吃 "+G.combo+" 豆！","Pou 的金豆罐又沉了点",900);
       }
     } else if(e.type==="letter"){
-      if(e.z<2.6 && e.z>-2.8 && dl<0.7){
+      if(crosses(-2.8,2.6) && dl<0.7){
         const {x,y}=grab();
         G.letterIdx++; G.stats.letters++; DAY.letters++;
         burst(x,y,26,["#ffd23e","#7ee7ff","#ff8ab0","#fff3df"],3.6);
@@ -1436,7 +1497,7 @@ function update(dt){
         checkMissions(); updateHUD(true);
       }
     } else if(e.type==="gem"||e.type==="star"||e.type==="wrench"){
-      if(e.z<2.6 && e.z>-2.8 && dl<0.7){
+      if(crosses(-2.8,2.6) && dl<0.7){
         const {x,y}=grab();
         if(e.type==="gem"){
           G.stats.gems++; G.score+=300;
@@ -1454,7 +1515,7 @@ function update(dt){
         updateHUD(true);
       }
     } else if(e.type==="nitro"){
-      if(e.z<2.4 && e.z>-2.6 && dl<0.66){
+      if(crosses(-2.6,2.4) && dl<0.66){
         e.dead=true; G.nitroT=3.6+lv("nitro")*1.3; sfx.nitro();
         G.stats.nitro++; DAY.nitro++;
         if(navigator.vibrate) navigator.vibrate(45);
@@ -1465,7 +1526,7 @@ function update(dt){
     } else {
       const hitW = (e.type==="barrier" ? 0.5 : e.type==="tanker" ? 0.62 : 0.58) * (1-lv("small")*0.08);
       const zFront = e.type==="tanker" ? 2.6 : 1.6;
-      if(e.z<zFront && e.z>-1.4 && dl<hitW){
+      if(crosses(-1.4,zFront) && dl<hitW){
         if(G.nitroT>0 || G.shieldCharges>0){
           const byShield = G.nitroT<=0;
           if(byShield){ G.shieldCharges--; G.shieldT=Math.max(G.shieldT,1.6); }
@@ -2838,12 +2899,13 @@ $("vidGiveUp").addEventListener("click", ()=>{ closeVideo(); startGame(); });
 /* 调试/验收钩子（不影响正常游玩） */
 window.PouRacer={ G, startGame, doCrash:()=>doCrash("car",W/2,H*.7), revive, openVideo,
   SKILLS, MISSIONS, ACHIEVEMENTS, pickSkill, fireSlowmo, setWeather, startEvent,
+  cruiseSpeed, speedStageAt, nextSpawnGap, spawnRow, showSpeedUp,
   addCoins:n=>{ G.coins+=n; DAY.coins+=n; while(G.coins>=G.nextSkillAt){ G.nextSkillAt+=100; G.skillPending++; }
     updateHUD(true); if(G.skillPending>0&&G.state==="play") openSkillChoice(); },
   grant:(id,l)=>{ G.skills[id]=Math.min(4,l||1); if(id==="shield") G.shieldCharges+=l||1; renderSkillTray(); updateHUD(true); },
   choices:()=>skillChoices.map(k=>k.id),
   state:()=>({state:G.state,distance:Math.round(G.distance),score:Math.floor(G.score),
-    coins:G.coins,speed:Math.round(G.speed*3.2),lanes:G.lanes,revives:G.revives,
+    coins:G.coins,speed:Math.round(G.speed*3.2),speedStage:G.speedStage+1,cruise:Math.round(cruiseSpeed()*3.2),lanes:G.lanes,revives:G.revives,
     skills:{...G.skills}, weather:G.weather, event:G.event&&G.event.type, chase:G.chase&&G.chase.phase,
     letters:G.letterIdx, shield:G.shieldCharges, phase:G.phaseName, stats:{...G.stats},
     ach:Object.keys(G.achGot), missions:MISSIONS.map(m=>m.key+":"+Math.floor(DAY[m.key])+"/"+m.target),
