@@ -217,6 +217,12 @@ a.backOver{display:inline-flex;align-items:center;justify-content:center;text-de
 .comment .tm{font-size:11px;color:#7e90c9}
 .comment .msg{font-size:15px;line-height:1.6;color:#eef1ff;margin-top:3px;white-space:pre-wrap;overflow-wrap:anywhere;
   user-select:text;-webkit-user-select:text}
+.comment .reply{margin-top:9px;background:rgba(255,211,92,.09);border:1px solid rgba(255,211,92,.38);
+  border-radius:14px;padding:9px 12px 10px;min-width:0}
+.comment .reply .rnm{font-size:13px;font-weight:800;color:var(--gold);line-height:1.55;
+  overflow-wrap:anywhere;word-break:break-word}
+.comment .reply .rmsg{font-size:14.5px;line-height:1.6;color:#fff3d6;margin-top:3px;
+  white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 .commentsState{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
   text-align:center;padding:38px 22px;color:#a9b8ea;font-size:14px;line-height:1.7}
 .commentsState .big{font-size:34px;line-height:1}
@@ -2182,6 +2188,7 @@ applySettings();
    留言存在后端、公开显示在这个面板里,不发任何邮箱。
    渲染一律用 textContent 建节点,留言里的标签只会当普通文字显示。 */
 var COMMENTS_API='https://game-feedback-52h.pages.dev/comments';
+var OWNER_NAME='拥有两年半游戏制作经验不愿意留下姓名但外貌酷似吴彦祖的帅气作者';
 var commentsCache=null,myComment=null,posting=false;
 function fetchWithTimeout(url,opts,ms){
   opts=opts||{};
@@ -2250,6 +2257,15 @@ function renderComments(list){
     var msg=document.createElement('div');msg.className='msg';
     msg.textContent=String(c.message).slice(0,300);
     cb.appendChild(meta);cb.appendChild(msg);
+    var replyText=typeof c.reply==='string'?c.reply.trim():'';
+    if(replyText){
+      var rep=document.createElement('div');rep.className='reply';
+      var rnm=document.createElement('div');rnm.className='rnm';
+      rnm.textContent=OWNER_NAME;
+      var rmsg=document.createElement('div');rmsg.className='rmsg';
+      rmsg.textContent=replyText.slice(0,500);
+      rep.appendChild(rnm);rep.appendChild(rmsg);cb.appendChild(rep);
+    }
     row.appendChild(av);row.appendChild(cb);box.appendChild(row);
   });
   box.scrollTop=0;
