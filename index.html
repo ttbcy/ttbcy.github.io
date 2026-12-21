@@ -97,7 +97,7 @@
 
 <script>
 (function(){var s=document.getElementById('stars');for(var i=0;i<90;i++){var d=document.createElement('i');var z=Math.random()*2.2+0.8;d.style.width=d.style.height=z+'px';d.style.left=Math.random()*100+'%';d.style.top=Math.random()*70+'%';d.style.animationDelay=(Math.random()*2.6)+'s';s.appendChild(d);}})();
-var API='https://game-feedback.ttbuchiyu.workers.dev/comments';
+var API='https://game-feedback-52h.pages.dev/comments';
 function load(){
   fetch(API).then(function(r){return r.json()}).then(function(list){
     var box=document.getElementById('comments');
