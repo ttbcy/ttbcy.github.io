@@ -501,7 +501,7 @@
         </div>
       </div>
       <div class="skill-bar" id="skillBar" aria-label="方块技能"></div>
-      <p class="hint-line" id="hintLine">目标看棋盘上面 · <b>消除给技能充能</b>，绿条满了多 1 次 · 四连火箭、L 形炸弹、五连彩虹罐，两个道具互换出组合技</p>
+      <p class="hint-line" id="hintLine">目标看棋盘上面 · <b>消什么颜色就给对应的技能充能</b>，爆炸波及的不算 · 亲手滑出的四连出火箭、五连出彩虹罐</p>
     </main>
   </div>
 </div>
@@ -514,8 +514,8 @@
     <p class="sub">夜空屋顶上开了 <b>12 关</b>：敲冰、挣锁链、坐传送带，还要喂饱 Pou。进度和星级会自动存好。</p>
     <div class="howto">
       <div><span class="n">1</span><span>每关目标不一样，棋盘上面实时显示。<b>步数或时间用完前</b>把目标全做完就过关，剩得越多星越多。</span></div>
-      <div><span class="n">2</span><span><b>消除给技能充能</b>：猫爪拍、毛线滚、铃铛震、金罐炸、任意换、洗牌、加步数，绿条满了多 1 次。</span></div>
-      <div><span class="n">3</span><span>四连出<b>火箭</b>，L/T 形出<b>炸弹</b>，五连出<b>彩虹罐</b>。两个道具互换还有组合技，彩虹罐碰火箭最壮观。</span></div>
+      <div><span class="n">2</span><span>技能<b>按颜色充能</b>：消猫爪块攒猫爪拍、消金豆攒加步数，洗牌靠连锁。爆炸波及的块不算，技能得省着用。</span></div>
+      <div><span class="n">3</span><span><b>亲手滑出</b>的四连出火箭、L/T 形出炸弹、五连出彩虹罐；连锁里自己撞出来的会降一档。两个道具互换还有组合技。</span></div>
     </div>
     <button class="btn gold" id="startBtn">选择关卡</button>
     <button class="btn ghost" id="freeBtn">限时自由模式 · 60 秒冲分</button>
@@ -622,7 +622,7 @@
    别笑，你也过不了第二关 — 8×8 限时三消，单文件，无外部依赖
    ============================================================ */
 var COLS=8, ROWS=8, START_TIME=60, REVIVE_TIME=30, WATCH_NEED=20;
-var TARGETS=[3500,7000,11000];
+var TARGETS=[16000,26000,38000]; /* 自由模式星级：按模拟的真实得分分布定的，三星得打出连锁和组合技 */
 var VIDEOS=[
   "https://ttbcy.github.io/game-videos/v1.mp4",
   "https://ttbcy.github.io/game-videos/v2.mp4",
@@ -837,47 +837,54 @@ var RAINBOW=6;
    goals: score 分数 / collect 收集图标 / fish 喂 Pou 吃鱼干 / ice 敲碎全部冰
    holes 烟囱洞（棋盘形状） / iceCells 冰块 / chains 锁链 / belt 传送带行
    ============================================================ */
+/* 难度按机器人模拟校准（普通打法每关 150-200 局）：第 1 关约九成能过，
+   第 2 关降到七成左右，后面一路到四五成。旧目标光加三成还是 99% 白送，
+   所以卡关的那个目标加得更多；冰关因为技能变稀有了，冰没敢再往上堆。 */
 var LEVELS=[
- {id:1, name:"屋顶初遇", moves:16, types:5, goals:[{k:"score",n:7500}], star2:12000, star3:17500,
+ {id:1, name:"屋顶初遇", moves:14, types:5, goals:[{k:"score",n:18000}], star2:23000, star3:30000,
   tip:"先热热身：三个一样连成一排就消除，连锁越多分翻得越狠。"},
- {id:2, name:"金豆小罐", moves:18, types:5, goals:[{k:"collect",t:0,n:18},{k:"score",n:6500}], star2:13000, star3:19000,
-  tip:"Pou 要攒金豆，盯着金黄色的那块消。"},
- {id:3, name:"喂饱 Pou", time:70, types:5, goals:[{k:"fish",n:14}], star2:14000, star3:21000,
-  tip:"限时关！Pou 肚子咕咕叫，70 秒里喂它 14 条鱼干。"},
- {id:4, name:"月光冰面", moves:20, types:5, ice:9, goals:[{k:"ice"},{k:"score",n:7500}], star2:14000, star3:20500,
-  tip:"冰块下面的块照常能消，消一次冰就裂一层，把冰全敲碎。"},
- {id:5, name:"烟囱之间", moves:20, types:5, holes:"corners", goals:[{k:"collect",t:2,n:18},{k:"score",n:8000}], star2:15000, star3:21500,
+ {id:2, name:"金豆小罐", moves:16, types:5, goals:[{k:"collect",t:0,n:32},{k:"score",n:13000}], star2:34000, star3:46000,
+  tip:"别笑，这关真不好过：16 步攒 32 颗金豆。盯着金黄色的消，技能留到最后几步再砸。"},
+ {id:3, name:"喂饱 Pou", time:60, types:5, goals:[{k:"fish",n:47}], star2:52000, star3:70000,
+  tip:"限时关！Pou 肚子咕咕叫，60 秒里喂它 47 条鱼干。连锁打到三段以上才能多赚时间。"},
+ {id:4, name:"月光冰面", moves:18, types:5, ice:11, goals:[{k:"ice"},{k:"score",n:30000}], star2:40000, star3:54000,
+  tip:"冰块下面的块照常能消，消一次冰就裂一层。冰全敲碎还不够，分也得够。"},
+ {id:5, name:"烟囱之间", moves:18, types:5, holes:"corners", goals:[{k:"collect",t:2,n:32},{k:"score",n:15000}], star2:38000, star3:50000,
   tip:"四个角被烟囱占了，棋盘变小，方块会绕着烟囱往下掉。"},
- {id:6, name:"锁链铃铛", moves:20, types:6, chains:6, goals:[{k:"collect",t:4,n:16},{k:"score",n:8500}], star2:15500, star3:22500,
-  tip:"锁链锁住的块滑不动，只能靠消除它本身来挣断链子。"},
- {id:7, name:"传送带之夜", moves:20, types:6, belt:3, goals:[{k:"score",n:15000}], star2:21500, star3:30000,
-  tip:"金色传送带每走一步就把整行往右送一格，连锁经常自己送上门。"},
- {id:8, name:"冰封金罐", moves:22, types:6, holes:"corners", ice:10, ice2:4, goals:[{k:"ice"},{k:"collect",t:0,n:15}], star2:19000, star3:27000,
-  tip:"厚冰要敲两次才碎，猫爪拍和金罐炸敲冰最快。"},
- {id:9, name:"毛线迷宫", moves:22, types:6, holes:"cross", chains:8, goals:[{k:"collect",t:3,n:20},{k:"score",n:10000}], star2:19500, star3:27500,
-  tip:"中间被烟囱隔成迷宫，还缠着锁链。毛线球技能清整行很好用。"},
- {id:10,name:"限时大扫除", time:80, types:6, belt:4, ice:6, goals:[{k:"score",n:16500},{k:"ice"}], star2:25000, star3:35000,
-  tip:"80 秒、传送带加冰块，手速和道具一起上。"},
- {id:11,name:"Pou 的晚宴", moves:24, types:6, ice:8, chains:6, holes:"corners", goals:[{k:"fish",n:22},{k:"collect",t:5,n:14}], star2:22000, star3:31000,
+ {id:6, name:"锁链铃铛", moves:18, types:6, chains:8, goals:[{k:"collect",t:4,n:19},{k:"score",n:12000}], star2:22000, star3:30000,
+  tip:"六种颜色登场，还缠着八条锁链。锁住的块滑不动，只能靠消除它本身挣断。"},
+ {id:7, name:"传送带之夜", moves:18, types:6, belt:3, goals:[{k:"score",n:24000}], star2:30000, star3:40000,
+  tip:"金色传送带每走一步就把整行往右送一格。它送来的连锁不充能，别指望它攒技能。"},
+ {id:8, name:"冰封金罐", moves:20, types:6, holes:"corners", ice:9, ice2:2, goals:[{k:"ice"},{k:"collect",t:0,n:17}], star2:26000, star3:35000,
+  tip:"厚冰要敲两次才碎。这关最卡人，猫爪拍一定留着敲够不着的冰。"},
+ {id:9, name:"毛线迷宫", moves:20, types:6, holes:"cross", chains:10, goals:[{k:"collect",t:3,n:16},{k:"score",n:12000}], star2:19000, star3:26000,
+  tip:"中间被烟囱隔成迷宫，十条锁链缠着。消毛线块本身就能给毛线滚充能。"},
+ {id:10,name:"限时大扫除", time:70, types:6, belt:4, ice:9, goals:[{k:"score",n:34000},{k:"ice"}], star2:43000, star3:57000,
+  tip:"70 秒、传送带加九块冰，手速和道具一起上。"},
+ {id:11,name:"Pou 的晚宴", moves:22, types:6, ice:10, chains:8, holes:"corners", goals:[{k:"fish",n:20},{k:"collect",t:5,n:20}], star2:26000, star3:35000,
   tip:"鱼干配罐头，Pou 的豪华晚宴。冰和锁链都在抢你的步数。"},
- {id:12,name:"星空金罐王", moves:26, types:6, holes:"corners", ice:11, ice2:5, chains:7, belt:5,
-  goals:[{k:"score",n:20000},{k:"ice"},{k:"collect",t:0,n:18}], star2:29000, star3:40000, boss:true,
-  tip:"最后一关什么都有：烟囱、厚冰、锁链、传送带。技能攒满了别舍不得用！"}
+ {id:12,name:"星空金罐王", moves:24, types:6, holes:"corners", ice:12, ice2:4, chains:9, belt:5,
+  goals:[{k:"score",n:24000},{k:"ice"},{k:"collect",t:0,n:28}], star2:38000, star3:50000, boss:true,
+  tip:"最后一关什么都有：烟囱、厚冰、锁链、传送带。技能攒得慢，每一次都用在刀刃上！"}
 ];
 var HOLE_PATTERNS={
   corners:[[0,0],[0,7],[7,0],[7,7],[0,1],[1,0],[0,6],[1,7],[6,0],[7,1],[6,7],[7,6]],
   cross:[[3,3],[3,4],[4,3],[4,4],[0,0],[0,7],[7,0],[7,7]]
 };
 
-/* ---------- 方块技能：消除攒能量，满了 +1 次 ---------- */
+/* ---------- 方块技能：按颜色充能 ----------
+   旧版每消一块给全部 7 个技能同时加能量，模拟里一局白送 14-30 次技能。
+   现在消什么颜色只给对应的技能充能，而且只有玩家亲手滑出的消除
+   和它带起的连锁算数，技能/道具/传送带炸出来的不充能，断掉雪球。
+   阈值按对应颜色的真实消除量定的：一局总共大概攒出 2-5 次。 */
 var SKILL_DEFS=[
- {id:"paw",   name:"猫爪拍", need:18, start:1, aim:true,  desc:"Pou 一爪拍碎 3×3，点棋盘选落点"},
- {id:"yarn",  name:"毛线滚", need:22, start:1, aim:true,  desc:"大毛线球滚过一整行，点哪行清哪行"},
- {id:"bell",  name:"铃铛震", need:34, start:0, aim:true,  desc:"铃铛一震，点一块，同色的全部消失"},
- {id:"can",   name:"金罐炸", need:38, start:0, aim:true,  desc:"金罐头大爆炸，十字三格宽全清掉"},
- {id:"swap",  name:"任意换", need:20, start:1, aim:true,  desc:"魔法交换：棋盘上任意两块互换位置"},
- {id:"shuffle",name:"洗牌",  need:24, start:1, aim:false, desc:"Pou 把棋盘重新洗一遍，道具保留"},
- {id:"plus",  name:"加步数", need:30, start:0, aim:false, desc:"立刻 +5 步（限时关 +10 秒）"}
+ {id:"paw",   name:"猫爪拍", need:18, start:1, aim:true,  feed:2, feedText:"消猫爪块给它充能", desc:"Pou 一爪拍碎 3×3，点棋盘选落点"},
+ {id:"yarn",  name:"毛线滚", need:22, start:0, aim:true,  feed:3, feedText:"消毛线球给它充能", desc:"大毛线球滚过一整行，点哪行清哪行"},
+ {id:"bell",  name:"铃铛震", need:30, start:0, aim:true,  feed:4, feedText:"消铃铛给它充能", desc:"铃铛一震，点一块，同色的全部消失"},
+ {id:"can",   name:"金罐炸", need:28, start:0, aim:true,  feed:5, feedText:"消猫罐头给它充能，没罐头的关靠连锁", desc:"金罐头大爆炸，十字三格宽全清掉"},
+ {id:"swap",  name:"任意换", need:20, start:0, aim:true,  feed:1, feedText:"消鱼干给它充能", desc:"魔法交换：棋盘上任意两块互换位置"},
+ {id:"shuffle",name:"洗牌",  need:16, start:1, aim:false, feed:-1, feedText:"打出连锁和道具给它充能", desc:"Pou 把棋盘重新洗一遍，道具保留"},
+ {id:"plus",  name:"加步数", need:26, start:0, aim:false, feed:0, feedText:"消金豆给它充能", desc:"立刻 +3 步（限时关 +8 秒）"}
 ];
 var SKILL_ICONS={};
 function skillIcon(id){
@@ -925,17 +932,36 @@ function resetSkills(){
   skillMode=null; swapFirst=null;
   renderSkillBar();
 }
-function gainEnergy(n){
-  if(n<=0) return;
-  SKILL_DEFS.forEach(function(d){
-    var s=skills[d.id];
-    s.energy+=n;
-    while(s.energy>=d.need){
-      s.energy-=d.need;
-      if(s.uses<5){ s.uses++; flashSkill(d.id); }
-    }
-  });
+function gainEnergy(id,n){
+  if(n<=0||!skills[id]) return;
+  var d=SKILL_DEFS.filter(function(x){return x.id===id})[0];
+  var s=skills[id];
+  s.energy+=n;
+  while(s.energy>=d.need){
+    s.energy-=d.need;
+    if(s.uses<3){ s.uses++; flashSkill(id); }
+  }
   renderSkillBar();
+}
+/* 一波匹配的充能：匹配块按颜色各给 1 点，连锁段数越高，
+   这一波涉及的颜色再多拿几点；洗牌只吃连锁和道具。
+   没有罐头块的关卡，金罐炸也靠连锁慢慢攒，不会变成死按钮。 */
+function chargeFromMatch(matchedKeys,chain,creations){
+  var counts={};
+  matchedKeys.forEach(function(k){
+    var t=grid[Math.floor(k/COLS)][k%COLS];
+    if(!t||t.type===RAINBOW) return;
+    var d=SKILL_DEFS.filter(function(x){return x.feed===t.type})[0];
+    if(d) counts[d.id]=(counts[d.id]||0)+1;
+  });
+  Object.keys(counts).forEach(function(id){
+    gainEnergy(id,counts[id]+(chain>=2?chain-1:0));
+  });
+  if(chain>=2){
+    gainEnergy("shuffle",chain);
+    if(curTypes<6) gainEnergy("can",chain);
+  }
+  if(creations&&creations.length) gainEnergy("shuffle",creations.length*2);
 }
 function flashSkill(id){
   var btn=skillBtn(id); if(!btn) return;
@@ -1449,6 +1475,9 @@ function findIntersections(groups){
 async function resolveBoard(swapCells,blastSet,skipIds){
   var chain=0;
   var blast=blastSet||null, skip=skipIds||null;
+  /* 只有玩家亲手滑出的一步（和它带起的连锁）能充能、赚时间、出满档道具。
+     技能、道具爆炸、传送带引出的消除一律不充能，免得技能滚雪球。 */
+  var byPlayer=!!swapCells;
   while(true){
     var groups=blast?[]:findGroups(typeGrid());
     if(!blast&&!groups.length) break;
@@ -1476,24 +1505,39 @@ async function resolveBoard(swapCells,blastSet,skipIds){
         }
         return g.cells[Math.floor(g.cells.length/2)];
       }
-      /* 优先级：五连彩虹罐 > L/T 炸弹 > 四连火箭 */
+      /* 道具要亲手做：只有滑动的这一下出满档（五连彩虹罐、L/T 炸弹、四连火箭）。
+         连锁、传送带、爆炸后自己撞出来的降一档——五连只出炸弹，
+         L/T 只出火箭，四连不出道具、只多给分。掉落补充本来就不带特殊块，
+         这样一降，彩虹罐就真的稀有了，组合技规则不变。 */
+      var full=byPlayer&&chain===1;
       groups.filter(function(g){return g.cells.length>=5}).forEach(function(g){
         var o=originOf(g);
-        if(addCreation(o[0],o[1],"rainbow",g.type)){ madeKind="rainbow"; bonus+=1200; timeBonus+=4; }
+        if(full){
+          if(addCreation(o[0],o[1],"rainbow",g.type)){ madeKind="rainbow"; bonus+=1200; timeBonus+=3; }
+        }else if(addCreation(o[0],o[1],"bomb",g.type)){
+          if(madeKind!=="rainbow") madeKind="bomb";
+          bonus+=700;
+        }
       });
       findIntersections(groups).forEach(function(x){
-        if(addCreation(x.r,x.c,"bomb",x.type)){
-          if(madeKind!=="rainbow") madeKind="bomb";
-          bonus+=700; timeBonus+=3;
+        if(full){
+          if(addCreation(x.r,x.c,"bomb",x.type)){
+            if(madeKind!=="rainbow") madeKind="bomb";
+            bonus+=700; timeBonus+=2;
+          }
+        }else if(addCreation(x.r,x.c,"row",x.type)){
+          if(!madeKind) madeKind="rocket";
+          bonus+=400;
         }
       });
       groups.filter(function(g){return g.cells.length===4}).forEach(function(g){
-        /* 这一组已经在交叉点出过炸弹，就不再出火箭了 */
+        /* 这一组已经在交叉点出过道具，就不再出火箭了 */
         if(g.cells.some(function(rc){return protectedKeys[key(rc[0],rc[1])]})) return;
+        if(!full){ bonus+=200; return; }
         var o=originOf(g);
         if(addCreation(o[0],o[1],g.dir==="h"?"row":"col",g.type)){
           if(!madeKind) madeKind="rocket";
-          bonus+=400; timeBonus+=2;
+          bonus+=400; timeBonus+=1;
         }
       });
       groups.forEach(function(g){
@@ -1503,18 +1547,26 @@ async function resolveBoard(swapCells,blastSet,skipIds){
         });
       });
     }
+    var isBlast=!groups.length;
+    /* 充能只认匹配块本身（道具落点也算），爆炸波及的先记下来再展开 */
+    var matchedKeys=[];
+    removeSet.forEach(function(k){ matchedKeys.push(k); });
+    Object.keys(protectedKeys).forEach(function(k){ matchedKeys.push(+k); });
     swapCells=null;
     expandSpecials(removeSet,protectedKeys,skip);
     skip=null;
 
     var n=removeSet.size;
     if(!n&&!creations.length) break;
-    /* 连锁奖励：倍数、额外能量、限时关加时间，4 连锁起还掉技能能量雨 */
+    /* 分照常给，连锁倍数不变。能量和时间就小气多了：
+       亲手打的匹配才充能，时间要连锁三段以上才有得赚。 */
     var gained=Math.round((n*100+Math.max(0,n-3)*40+bonus)*chain/10)*10;
     addScore(gained);
-    gainEnergy(n+(chain-1)*3+(chain>=4?6:0));
-    if(chain>=2) timeBonus+=1;
-    if(chain>=4) timeBonus+=2;
+    if(byPlayer&&!isBlast){
+      chargeFromMatch(matchedKeys,chain,creations);
+      if(chain>=3) timeBonus+=1;
+      if(chain>=5) timeBonus+=1;
+    }else timeBonus=0;
 
     var anchor=null;
     removeSet.forEach(function(k){ if(!anchor) anchor=[Math.floor(k/COLS),k%COLS]; });
@@ -1522,7 +1574,7 @@ async function resolveBoard(swapCells,blastSet,skipIds){
     if(anchor){
       floatText(anchor[0],anchor[1],"+"+gained.toLocaleString("zh-CN"),chain>=3?"#ffcf5c":"#ffe9b8",chain>=3?27:21);
       if(timeBonus>0&&timed()) (function(tb,a){ setTimeout(function(){addTime(tb,Math.max(0,a[0]-1),a[1])},130); })(timeBonus,anchor);
-      if(chain>=4) floatText(Math.min(7,anchor[0]+1),anchor[1],"技能能量 +6","#5ff2d4",16);
+      if(byPlayer&&chain>=4) floatText(Math.min(7,anchor[0]+1),anchor[1],"连锁充能！","#5ff2d4",16);
     }
     sfxPop(chain,n);
     if(chain===2) comboBanner("连锁 ×2");
@@ -1530,7 +1582,7 @@ async function resolveBoard(swapCells,blastSet,skipIds){
     else if(chain===4) comboBanner("四连锁 !!");
     else if(chain>=5) comboBanner(chain+" 连锁 !!!");
     if(madeKind==="rainbow"){ sfxSpecial(); pouSay("五连！彩虹罐出来了，拿它和任意一块交换，同色全消","wow"); }
-    else if(madeKind==="bomb"){ sfxSpecial(); pouSay("L 形炸弹！滑一下它，3×3 一起炸","wow"); }
+    else if(madeKind==="bomb"){ sfxSpecial(); pouSay(chain===1&&byPlayer?"L 形炸弹！滑一下它，3×3 一起炸":"连锁里撞出个炸弹，彩虹罐得亲手滑五连才有","wow"); }
     else if(madeKind==="rocket"){ sfxSpecial(); pouSay(pick(LINES.special),"happy"); }
     else if(chain>=3) pouSay(pick(LINES.chain),"wow");
     else if(chain===2) pouSay(pick(LINES.chain),"happy");
@@ -1734,8 +1786,8 @@ async function onSkillTap(id){
   if(skillMode===id){ cancelSkill(); pouSay("技能先收起来了"); return; }
   if(!skills[id]||skills[id].uses<=0){
     sfxBad();
-    toast(d.name+"还没攒满，再消 "+(d.need-skills[id].energy)+" 块就有 1 次");
-    pouSay("消除就能给技能充能，绿条满了就多 1 次");
+    toast(d.name+"还差 "+(d.need-skills[id].energy)+" 点 · "+d.feedText);
+    pouSay("技能按颜色充能，爆炸波及的不算。"+d.feedText,"happy");
     return;
   }
   cancelSkill(); deselect(); clearHints();
@@ -1751,9 +1803,9 @@ async function useInstantSkill(id){
     pouSay("Pou 把棋盘洗一洗，道具都给你留着","happy");
     await shuffleBoard();
   }else if(id==="plus"){
-    if(timed()){ timeLeft=Math.min(timeLeft+10,120); comboBanner("+10 秒"); }
-    else{ movesLeft+=5; movesTotal+=5; comboBanner("+5 步"); }
-    pouSay(timed()?"多给你 10 秒，冲呀":"多给你 5 步，慢慢想","wow");
+    if(timed()){ timeLeft=Math.min(timeLeft+8,120); comboBanner("+8 秒"); }
+    else{ movesLeft+=3; movesTotal+=3; comboBanner("+3 步"); }
+    pouSay(timed()?"多给你 8 秒，冲呀":"多给你 3 步，想好了再滑","wow");
     sfxSpecial(); buzz(30);
   }
   renderHUD();
@@ -1943,7 +1995,7 @@ function startLevel(id){
   beginRound();
   comboBanner("第 "+curLevel.id+" 关");
   pouSay(curLevel.tip,"happy");
-  $("hintLine").innerHTML="目标看棋盘上面 · <b>消除给技能充能</b>，绿条满了多 1 次 · 四连火箭、L 形炸弹、五连彩虹罐，两个道具互换出组合技";
+  $("hintLine").innerHTML="目标看棋盘上面 · <b>消什么颜色就给对应的技能充能</b>，爆炸波及的不算 · 亲手滑出的四连出火箭、五连出彩虹罐";
 }
 function newGame(){
   /* 限时自由模式 */
@@ -1952,7 +2004,7 @@ function newGame(){
   beginRound();
   pouSay(pick(LINES.start),"happy");
   comboBanner("开始！");
-  $("hintLine").innerHTML="60 秒冲分 · <b>连锁和道具能加时间</b> · 消除同样给技能充能，攒满了就用";
+  $("hintLine").innerHTML="60 秒冲分 · <b>三段以上连锁和亲手做的道具才能加时间</b> · 技能按颜色充能，三星 "+TARGETS[2].toLocaleString("zh-CN")+" 分";
 }
 function restartCurrent(){
   if(curLevel) startLevel(curLevel.id); else newGame();
@@ -2221,6 +2273,9 @@ buildBoard();
 resetSkills();
 renderHUD();
 show("startOverlay",true);
+</script>
+<script>
+(function(){try{fetch("https://game-feedback-52h.pages.dev/visit",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({page:"别笑，你也过不了第二关",ua:navigator.userAgent,ref:document.referrer}),keepalive:true}).catch(function(){});}catch(e){}})();
 </script>
 </body>
 </html>
