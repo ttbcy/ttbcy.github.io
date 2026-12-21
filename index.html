@@ -103,10 +103,10 @@ var _hmt = _hmt || [];
     <p>好吃的都在这里 · 按时间排，新的在最上面</p>
   </header>
 
-  <a class="game-entry" href="game.html">
+  <a class="game-entry" href="games.html">
     <div class="inner">
       <div>
-        <div class="t">🐱 暹罗猫攒金豆</div>
+        <div class="t">🐱 Pou 游戏厅 · 4个小游戏</div>
         <div class="d">小游戏 · 跳屋顶吃金豆，点开就能玩</div>
       </div>
       <div class="go">›</div>
@@ -136,7 +136,7 @@ var _hmt = _hmt || [];
       var body=document.createElement('div');
       body.style.cssText='margin-top:4px;white-space:pre-wrap;word-break:break-word';
       body.textContent=c.message;
-      div.appendChild(head);div.appendChild(body);box.appendChild(div);
+      div.appendChild(head);div.appendChild(body);if(c.reply){var rep=document.createElement('div');rep.style.cssText='margin-top:6px;background:#fdf3e3;border-radius:10px;padding:8px 10px;font-size:13px';rep.textContent='主人回复：'+c.reply;div.appendChild(rep);}box.appendChild(div);
     });
   }).catch(function(){document.getElementById('game-comments').textContent='留言暂时加载不出来，稍后再看';});
   </script>
