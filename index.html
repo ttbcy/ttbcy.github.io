@@ -51,6 +51,19 @@
     padding: 60px 0;
     font-size: 15px;
   }
+  .game-entry {
+    display: block; max-width: 680px; margin: 14px auto 0; padding: 0 16px;
+    text-decoration: none;
+  }
+  .game-entry .inner {
+    background: linear-gradient(135deg, #1b2340, #3a2b5c); color: #fff;
+    border-radius: 18px; padding: 18px 20px; display: flex;
+    justify-content: space-between; align-items: center;
+    box-shadow: 0 4px 18px rgba(30,30,80,.25);
+  }
+  .game-entry .t { font-size: 19px; font-weight: 700; }
+  .game-entry .d { font-size: 13px; color: #c9c4e8; margin-top: 4px; }
+  .game-entry .go { font-size: 26px; }
   footer {
     text-align: center;
     color: #b3a48f;
@@ -89,6 +102,16 @@ var _hmt = _hmt || [];
     <h1>又要到饭了家人们！</h1>
     <p>好吃的都在这里 · 按时间排，新的在最上面</p>
   </header>
+
+  <a class="game-entry" href="game.html">
+    <div class="inner">
+      <div>
+        <div class="t">🐱 暹罗猫攒金豆</div>
+        <div class="d">小游戏 · 跳屋顶吃金豆，点开就能玩</div>
+      </div>
+      <div class="go">›</div>
+    </div>
+  </a>
 
   <main class="feed" id="feed"></main>
 
