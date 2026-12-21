@@ -56,14 +56,14 @@
     pointer-events: none; padding: 0 10px;
   }
   #hudScore {
-    font-size: 40px; font-weight: 900; line-height: 1; letter-spacing: 1px;
+    font-size: 35px; font-weight: 900; line-height: 1; letter-spacing: 1px;
     text-shadow: 0 2px 0 rgba(90,40,0,.45), 0 4px 18px rgba(0,0,0,.55);
     font-variant-numeric: tabular-nums;
   }
   #hudRow { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
   .pill {
     display: inline-flex; align-items: center; gap: 6px; min-height: 28px;
-    padding: 3px 12px; border-radius: 999px; font-size: 14px; font-weight: 800;
+    padding: 3px 10px; border-radius: 999px; font-size: 13.5px; font-weight: 800;
     background: rgba(16,13,36,.66); border: 1px solid rgba(255,243,223,.18);
     backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
     font-variant-numeric: tabular-nums; white-space: nowrap;
@@ -78,7 +78,7 @@
   #comboPill { color: #ffd23e; border-color: rgba(255,210,62,.5); }
 
   #toast {
-    position: absolute; left: 50%; top: 29%; z-index: 25; transform: translate(-50%,-50%) scale(.8);
+    position: absolute; left: 50%; top: 37%; z-index: 25; transform: translate(-50%,-50%) scale(.8);
     font-size: 34px; font-weight: 900; letter-spacing: 2px; color: #fff3df; text-align: center;
     text-shadow: 0 3px 0 rgba(90,40,0,.5), 0 6px 24px rgba(0,0,0,.6);
     opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s; white-space: nowrap;
@@ -277,6 +277,134 @@
   #vidError h3 { margin: 0 0 6px; font-size: 20px; font-weight: 900; }
   #vidError p { margin: 0 0 16px; font-size: 14px; color: #cbbfe6; line-height: 1.7; font-weight: 700; }
   #vidError .stack { display: flex; flex-direction: column; gap: 9px; }
+
+  /* ---------- 技能进度 / 技能栏 ---------- */
+  #skillProgress {
+    display: flex; align-items: center; gap: 8px; min-height: 24px;
+    padding: 3px 12px 3px 10px; border-radius: 999px;
+    background: rgba(16,13,36,.66); border: 1px solid rgba(255,210,62,.35);
+    backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    font-size: 11.5px; font-weight: 800; color: #ffd9a3; white-space: nowrap;
+  }
+  #skillTrack { width: 104px; height: 8px; border-radius: 99px; background: rgba(255,255,255,.16); overflow: hidden; }
+  #skillFill { height: 100%; width: 0%; border-radius: 99px; background: linear-gradient(90deg,#ff9a2e,#ffd23e); transition: width .2s; }
+  #skillProgress b { color: #ffd23e; font-variant-numeric: tabular-nums; }
+  #skillTray { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; max-width: 96vw; }
+  .trayChip {
+    display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px 3px 5px;
+    border-radius: 999px; background: rgba(16,13,36,.7); border: 1px solid rgba(255,243,223,.22);
+    font-size: 11px; font-weight: 800; color: #fff3df;
+  }
+  .trayChip svg { width: 15px; height: 15px; }
+  .pips { display: inline-flex; gap: 2px; }
+  .pips i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.22); }
+  .pips i.on { background: #ffd23e; box-shadow: 0 0 5px rgba(255,210,62,.8); }
+  #lettersPill { letter-spacing: 3px; font-weight: 900; }
+  #lettersPill .got { color: #ffd23e; } #lettersPill .miss { color: #6f6396; }
+  #envPill { color: #a7dcf5; }
+  #shieldPill { color: #7ee7ff; border-color: rgba(126,231,255,.45); }
+
+  /* 慢动作按钮 */
+  #slowBtn {
+    position: absolute; z-index: 21; width: 68px; height: 68px; border-radius: 50%;
+    right: 18px; bottom: calc(132px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+    display: grid; place-items: center; text-align: center;
+    background: radial-gradient(circle at 50% 35%, rgba(126,231,255,.5), rgba(16,40,80,.72) 72%);
+    border: 1.5px solid rgba(150,235,255,.75); color: #dff6ff;
+    font-size: 12.5px; font-weight: 900; line-height: 1.15;
+    box-shadow: 0 8px 24px rgba(0,0,0,.4), 0 0 18px rgba(64,180,255,.35);
+  }
+  #slowBtn.cooling { opacity: .42; filter: grayscale(.6); }
+  #slowBtn small { display: block; font-size: 10px; font-weight: 700; color: #a7dcf5; }
+
+  /* ---------- 技能三选一 ---------- */
+  #skillWrap { z-index: 50; background: rgba(8,6,22,.62); }
+  #skillBox { width: min(680px, 100%); text-align: center; animation: pop .3s cubic-bezier(.2,1.6,.4,1); }
+  #skillHead .face { width: 66px; height: 66px; margin: 0 auto -2px; display: block; filter: drop-shadow(0 8px 16px rgba(0,0,0,.5)); }
+  #skillHead h2 { margin: 2px 0 2px; font-size: 27px; font-weight: 900; letter-spacing: 2px; text-shadow: 0 3px 14px rgba(0,0,0,.7); }
+  #skillHead h2 .gold { color: #ffd23e; }
+  #skillHead p { margin: 0 0 14px; font-size: 13.5px; font-weight: 700; color: #d9cffb; text-shadow: 0 2px 8px #000; }
+  #skillCards { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+  .skillCard {
+    position: relative; text-align: center; padding: 18px 13px 15px; border-radius: 22px; color: #fff3df;
+    background: linear-gradient(180deg, rgba(52,42,96,.96), rgba(22,17,50,.97));
+    border: 1.5px solid rgba(255,210,62,.4);
+    box-shadow: 0 18px 44px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.16);
+    transition: transform .14s, border-color .14s;
+  }
+  .skillCard:hover { transform: translateY(-5px); border-color: #ffd23e; }
+  .skillCard:active { transform: scale(.97); }
+  .skillCard .ic {
+    width: 62px; height: 62px; margin: 0 auto 9px; border-radius: 20px; display: grid; place-items: center;
+    box-shadow: inset 0 2px 0 rgba(255,255,255,.4), inset 0 -3px 0 rgba(0,0,0,.25), 0 8px 20px rgba(0,0,0,.35);
+  }
+  .skillCard .ic svg { width: 34px; height: 34px; fill: #fff; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+  .skillCard h3 { margin: 0 0 5px; font-size: 18px; font-weight: 900; letter-spacing: 1px; }
+  .skillCard .lv { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; font-weight: 900; color: #ffd23e; margin-bottom: 8px; }
+  .skillCard .lv .pips i { width: 8px; height: 8px; }
+  .skillCard .lv .pips i.next { background: rgba(255,210,62,.45); box-shadow: 0 0 0 1.5px #ffd23e; }
+  .skillCard .desc { font-size: 13px; line-height: 1.65; color: #d9cffb; font-weight: 700; min-height: 66px; }
+  .skillCard .now {
+    margin-top: 9px; padding: 6px 8px; border-radius: 11px; font-size: 12px; font-weight: 800;
+    background: rgba(255,210,62,.13); color: #ffe1a1; line-height: 1.5;
+  }
+  .skillCard .key {
+    position: absolute; top: 9px; right: 11px; width: 21px; height: 21px; border-radius: 6px;
+    display: grid; place-items: center; font-size: 12px; font-weight: 900; color: #cbbfe6;
+    background: rgba(255,243,223,.1); border: 1px solid rgba(255,243,223,.25);
+  }
+  .skillCard.maxTag::after {
+    content: "升到满级"; position: absolute; top: 10px; left: -6px; padding: 2px 10px;
+    background: linear-gradient(90deg,#ff9a2e,#ffd23e); color: #5a2a00; border-radius: 6px;
+    font-size: 11.5px; font-weight: 900; letter-spacing: 1px; transform: rotate(-4deg);
+  }
+  @media (max-width: 620px) {
+    #skillCards { grid-template-columns: 1fr; gap: 9px; }
+    .skillCard { display: grid; grid-template-columns: 56px 1fr; column-gap: 12px; text-align: left; padding: 13px 14px; align-items: center; }
+    .skillCard .ic { width: 56px; height: 56px; margin: 0; grid-row: span 3; }
+    .skillCard h3 { font-size: 17px; margin: 0; }
+    .skillCard .lv { justify-content: flex-start; margin: 2px 0 3px; }
+    .skillCard .desc { min-height: 0; font-size: 12.5px; line-height: 1.55; }
+    .skillCard .now { grid-column: 2; margin-top: 6px; }
+    #skillHead h2 { font-size: 23px; }
+  }
+
+  /* ---------- 今日任务 / 成就 ---------- */
+  #missions { margin-top: 12px; padding-top: 11px; border-top: 1px solid rgba(255,243,223,.12); }
+  #missions .mHead { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 7px; }
+  #missions .mHead b { font-size: 13.5px; letter-spacing: 2px; color: #ffe1a1; }
+  #missions .mHead span { font-size: 11px; color: #978bbd; font-weight: 700; }
+  .mRow { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 700; color: #d9cffb; padding: 2.5px 0; }
+  .mRow .tick {
+    width: 18px; height: 18px; flex: none; border-radius: 6px; display: grid; place-items: center;
+    border: 1.5px solid rgba(255,243,223,.3); font-size: 12px; color: #04331a; font-weight: 900;
+  }
+  .mRow.done .tick { background: #2ecc71; border-color: #2ecc71; }
+  .mRow.done .mLabel { color: #a7f3c9; }
+  .mRow .mLabel { flex: 1; text-align: left; }
+  .mRow .mNum { font-variant-numeric: tabular-nums; color: #978bbd; font-size: 11.5px; white-space: nowrap; }
+  .mBar { width: 64px; height: 6px; flex: none; border-radius: 99px; background: rgba(255,255,255,.13); overflow: hidden; }
+  .mBar i { display: block; height: 100%; background: linear-gradient(90deg,#ff9a2e,#ffd23e); border-radius: 99px; }
+  .mRow.done .mBar i { background: #2ecc71; }
+  #achBox { margin-bottom: 16px; text-align: left; }
+  #achBox h3, #overSkills h3, #pauseSkills h3 { margin: 0 0 8px; font-size: 13px; letter-spacing: 2px; color: #ffe1a1; text-align: center; }
+  .achGrid { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .achChip {
+    display: inline-flex; align-items: center; gap: 5px; padding: 5px 11px 5px 6px; border-radius: 999px;
+    background: rgba(255,210,62,.14); border: 1px solid rgba(255,210,62,.45);
+    font-size: 12.5px; font-weight: 800; color: #ffe1a1;
+  }
+  .achChip .medal {
+    width: 19px; height: 19px; border-radius: 50%; display: grid; place-items: center; flex: none;
+    background: radial-gradient(circle at 35% 30%, #fff2b8, #ffd23e 50%, #d98e06);
+    color: #7a4d00; font-size: 11px; font-weight: 900;
+  }
+  .achNone { text-align: center; font-size: 12.5px; color: #978bbd; font-weight: 700; }
+  #overSkills, #pauseSkills { margin-bottom: 16px; }
+  .skillList { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+  .modal { max-height: calc(100dvh - 36px); overflow-y: auto; scrollbar-width: none; }
+  .modal::-webkit-scrollbar { display: none; }
+
   #vidLoading {
     position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; pointer-events: none;
     font-size: 15px; font-weight: 800; color: #cbbfe6; letter-spacing: 2px;
@@ -319,7 +447,12 @@
       <span class="pill"><span class="coinDot"></span><span id="hudCoins">0</span></span>
       <span class="pill" id="hudSpeed">0<small>km/h</small></span>
       <span class="pill" id="comboPill" hidden>连吃 ×<span id="hudCombo">0</span></span>
+      <span class="pill" id="lettersPill" title="集齐 POU 有大奖"></span>
+      <span class="pill" id="shieldPill" hidden>护盾 ×<span id="hudShield">0</span></span>
+      <span class="pill" id="envPill" hidden></span>
     </div>
+    <div id="skillProgress"><span>下一技能</span><span id="skillTrack"><span id="skillFill" style="display:block"></span></span><b id="skillNum">0/100</b></div>
+    <div id="skillTray"></div>
   </div>
   <div id="toast"></div>
 
@@ -342,12 +475,14 @@
     <svg viewBox="0 0 24 24"><path d="M8.5 4.5 16 12l-7.5 7.5-2.3-2.3L11.4 12 6.2 6.8z"/></svg>
   </button>
 
+  <button id="slowBtn" hidden aria-label="慢动作"><span>慢动作<small id="slowSub">点按发动</small></span></button>
+
   <!-- 主菜单 -->
   <section id="menu">
     <div id="titleBlock">
       <span id="titleBadge"><svg viewBox="0 0 100 100"><use href="#pouFace"/></svg>暹罗猫的夜行公路</span>
       <h1><span class="pou">Pou</span> 赛车躲避</h1>
-      <div id="titleSub">开上猫耳小车，躲开来车，一路吃金豆</div>
+      <div id="titleSub">吃金豆选技能，穿隧道、甩警车，一路跑到天亮</div>
     </div>
     <div id="menuPanel" class="panel">
       <div id="lanePick" role="group" aria-label="选择车道数">
@@ -359,6 +494,11 @@
         <span><span class="k">‹</span><span class="k">›</span>滑动或点按换道</span>
         <span><span class="coinDot"></span>金豆连吃加分</span>
         <span><span class="nitroDot"></span>氮气短暂无敌</span>
+        <span><span class="coinDot"></span>每吃满 100 豆三选一技能</span>
+      </div>
+      <div id="missions">
+        <div class="mHead"><b>今日任务</b><span id="mDate"></span></div>
+        <div id="mList"></div>
       </div>
     </div>
   </section>
@@ -376,6 +516,8 @@
         <div class="stat"><div class="v"><span class="coinDot"></span><span id="finalCoins">0</span></div><div class="l">吃到金豆</div></div>
         <div class="stat"><div class="v" id="finalBest">0</div><div class="l">最高分</div></div>
       </div>
+      <div id="overSkills"></div>
+      <div id="achBox"></div>
       <div class="stack">
         <div>
           <button class="bigBtn" id="reviveBtn">
@@ -395,11 +537,24 @@
       <svg class="face" viewBox="0 0 100 100"><use href="#pouFace"/></svg>
       <h2 class="pauseT">歇一会儿</h2>
       <div class="flavor">Pou 把小车停在路边，伸了个懒腰。</div>
+      <div id="pauseSkills"></div>
       <div class="stack">
         <button class="bigBtn" id="resumeBtn">继 续 开</button>
         <button class="ghostBtn" id="restartBtn">重新开始这一局</button>
         <a class="ghostBtn" href="games.html">‹ 返回主界面选游戏</a>
       </div>
+    </div>
+  </section>
+
+  <!-- 技能三选一 -->
+  <section id="skillWrap" class="modalWrap" hidden>
+    <div id="skillBox">
+      <div id="skillHead">
+        <svg class="face" viewBox="0 0 100 100"><use href="#pouFace"/></svg>
+        <h2>吃满 <span class="gold" id="skillMilestone">100</span> 金豆！</h2>
+        <p>车流已经停住，慢慢挑——三项技能选一项，每项最高 4 级</p>
+      </div>
+      <div id="skillCards"></div>
     </div>
   </section>
 
@@ -482,9 +637,376 @@ const G = {
   spawnIn:40, coinIn:10, nitroIn:320, safeLane:1,
   nitroT:0, shieldT:0, slowT:0, nearCd:0, shake:0, crashT:0, readyT:0,
   lift:1, time:0, revives:0, crashWhat:"car", pausedFrom:"play",
+  skills:{}, nextSkillAt:100, skillPending:0, shieldCharges:0,
+  slowmoT:0, slowmoCd:0, doubleT:0, autoCd:0, letterIdx:0, nextLetterAt:300,
+  weather:"clear", nextWeatherAt:700, event:null, nextEventAt:520, eventBag:[],
+  chase:null, stats:null, achGot:{}, achTimer:0, phaseName:"夜晚",
 };
 const VIEW = 150;          // 可视距离（米）
 const NEED = 20;           // 看视频复活需要看满的秒数
+
+
+/* ============================================================
+   技能系统：每累计吃满 100 金豆停下车流三选一，每项最高 4 级
+   ============================================================ */
+const SKILL_MAX = 4;
+const ico = d => '<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
+const SKILLS = [
+ { id:"magnet", name:"金豆磁铁", color:"linear-gradient(180deg,#ff7a6e,#d93a3a)",
+   icon:ico("M6 2h4v8a2 2 0 0 0 4 0V2h4v8a6 6 0 0 1-12 0V2zm0 0h4v4H6V2zm8 0h4v4h-4V2z"),
+   desc:"附近车道的金豆会被吸到 Pou 车上，再也不用冒险变道捡豆子。",
+   now:l=>"吸附范围 "+(0.9+l*0.45).toFixed(1)+" 条车道 · 前方 "+(12+l*5)+" 米就开始吸" },
+ { id:"value", name:"金豆增值", color:"linear-gradient(180deg,#ffd23e,#e08e08)",
+   icon:ico("M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 3.2A6.8 6.8 0 1 1 5.2 12 6.8 6.8 0 0 1 12 5.2zm-1.2 3h2.4v1.6h1.4v2h-1.4v1h1.4v2h-1.4v1.6h-2.4v-1.6H9.4v-2h1.4v-1H9.4v-2h1.4V8.2z"),
+   desc:"每颗金豆更值钱。同样一条豆串，分数蹭蹭往上窜。",
+   now:l=>"每豆基础分 "+(20+l*14)+" 分（原价 20）" },
+ { id:"nitro", name:"氮气加长", color:"linear-gradient(180deg,#4fc3f7,#1450a8)",
+   icon:ico("M12 2c1 3.5-1 5-2.4 6.6C8.2 10.2 7 11.6 7 14a5 5 0 0 0 10 0c0-1.6-.7-2.8-1.6-4-.3 1-.9 1.8-1.9 2.3.6-3.4-.3-7.4-1.5-10.3zM12 22a3 3 0 0 1-3-3c0-1.3.8-2.2 1.5-3 .6-.7 1.2-1.4 1.5-2.4.3 1 .9 1.7 1.5 2.4.7.8 1.5 1.7 1.5 3a3 3 0 0 1-3 3z"),
+   desc:"氮气烧得更久，无敌撞开一切、分数翻倍的时间大幅延长。",
+   now:l=>"氮气持续 "+(3.6+l*1.3).toFixed(1)+" 秒（原价 3.6 秒）" },
+ { id:"shield", name:"猫爪护盾", color:"linear-gradient(180deg,#5eeaa0,#12875a)",
+   icon:ico("M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5l8-3zm-1.2 13.6l5.4-5.4-1.4-1.4-4 4-1.6-1.6-1.4 1.4 3 3z"),
+   desc:"撞车时护盾替你挡下这一下并把对方撞开。每次升级立刻补充次数。",
+   now:l=>"立刻 +"+l+" 次护盾，挡完还带短暂无敌" },
+ { id:"agility", name:"灵猫换道", color:"linear-gradient(180deg,#b39df0,#6a44c4)",
+   icon:ico("M8.5 5.5 3 12l5.5 6.5 1.8-1.5L7.4 13H21v-2H7.4l2.9-4L8.5 5.5zM15.5 18.5 21 12l-5.5-6.5-1.8 1.5 2.9 4H3v2h13.6l-2.9 4 1.8 1.5z"),
+   desc:"方向盘更跟手，换道快如猫扑。雨天路滑时尤其救命。",
+   now:l=>"换道速度 +"+(l*32)+"%" },
+ { id:"near", name:"擦肩赏金", color:"linear-gradient(180deg,#7ee7c8,#0f8a70)",
+   icon:ico("M3 8h9.5a2.5 2.5 0 1 0-2.4-3.2l1.7-1A4.5 4.5 0 1 1 12.5 10H3V8zm0 4h13.5a2.5 2.5 0 1 1-2.4 3.2l1.7 1A4.5 4.5 0 1 0 16.5 14H3v-2zm0 5h7v2H3v-2z"),
+   desc:"贴着来车擦过去给大额奖金。艺高猫胆大，越险越赚。",
+   now:l=>"每次擦肩 +"+(25+l*30)+" 分（原价 25）" },
+ { id:"slowmo", name:"慢动作", color:"linear-gradient(180deg,#6ec6ff,#2456c8)",
+   icon:ico("M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 5h-2v6l5.2 3.1 1-1.7-4.2-2.5V7z"),
+   desc:"点右下角按钮让车流慢下来，Pou 换道却不受影响。绝境翻盘神技。",
+   now:l=>"持续 "+(2.2+l*0.9).toFixed(1)+" 秒 · 冷却 "+(17-l*2.5)+" 秒" },
+ { id:"small", name:"缩身术", color:"linear-gradient(180deg,#f0a6c8,#c44a86)",
+   icon:ico("M9 3H3v6h2V6.4l3.3 3.3 1.4-1.4L6.4 5H9V3zm6 0v2h2.6l-3.3 3.3 1.4 1.4L19 6.4V9h2V3h-6zM6.4 19l3.3-3.3-1.4-1.4L5 17.6V15H3v6h6v-2H6.4zm11.2 0H15v2h6v-6h-2v2.6l-3.3-3.3-1.4 1.4 3.3 3.3z"),
+   desc:"猫耳小车越缩越小只，判定跟着变窄，车缝里也能钻过去。",
+   now:l=>"车身缩小 "+(l*8)+"%，碰撞判定同步变窄" },
+ { id:"lucky", name:"幸运猫爪", color:"linear-gradient(180deg,#8ee06e,#3f9a2e)",
+   icon:ico("M12 12c-2 0-5-1.6-5-4.5C7 5 8.8 3 10.6 3.6c.8.3 1.2 1 1.4 1.8.2-.8.6-1.5 1.4-1.8C15.2 3 17 5 17 7.5c0 2.9-3 4.5-5 4.5zm0 0c0 2-1.6 5-4.5 5C5 17 3 15.2 3.6 13.4c.3-.8 1-1.2 1.8-1.4-.8-.2-1.5-.6-1.8-1.4C3 8.8 5 7 7.5 7c2.9 0 4.5 3 4.5 5zm0 0c2 0 5 1.6 5 4.5 0 2.5-1.8 4.5-3.6 3.9-.8-.3-1.2-1-1.4-1.8-.2.8-.6 1.5-1.4 1.8C8.8 21 7 19 7 16.5c0-2.9 3-4.5 5-4.5zm0 0c0-2 1.6-5 4.5-5C19 7 21 8.8 20.4 10.6c-.3.8-1 1.2-1.8 1.4.8.2 1.5.6 1.8 1.4C21 15.2 19 17 16.5 17c-2.9 0-4.5-3-4.5-5z"),
+   desc:"路上更容易刷出宝石、双倍星和扳手，氮气瓶也来得更勤。",
+   now:l=>"道具出现率约 "+Math.round((0.07+l*0.06)*100)+"%/排 · 氮气间隔 -"+(l*45)+" 米" },
+ { id:"combo", name:"连吃倍率", color:"linear-gradient(180deg,#ffb15e,#e06a10)",
+   icon:ico("M7 5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zm10 9a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM18.6 3.4l1.4 1.4L7.4 20.6 6 19.2 18.6 3.4zM7 7a.5.5 0 1 0 0 1 .5.5 0 0 0 0-1zm10 9a.5.5 0 1 0 0 1 .5.5 0 0 0 0-1z"),
+   desc:"连吃不断链时加成翻着倍涨，连吃窗口也更宽容。",
+   now:l=>"连吃加成 ×"+(1+l)+" · 断链时间 "+(2.6+l*0.7).toFixed(1)+" 秒" },
+ { id:"hint", name:"躲避雷达", color:"linear-gradient(180deg,#5ed8e8,#0f7a9a)",
+   icon:ico("M12 2a10 10 0 1 0 10 10h-2a8 8 0 1 1-8-8V2zm0 4a6 6 0 1 0 6 6h-2a4 4 0 1 1-4-4V6zm1 4.2 6.8-4.4-4.4 6.8a1.8 1.8 0 1 1-2.4-2.4z"),
+   desc:"雷达在前方安全车道画出绿色箭头。升到 4 级，危险临头还会自动帮你换道。",
+   now:l=> l>=4 ? "提前 "+(30+l*16)+" 米预警 · 临撞自动换道（冷却 6 秒）" : "提前 "+(30+l*16)+" 米标出安全车道" },
+ { id:"revive", name:"九命猫", color:"linear-gradient(180deg,#ff8ab0,#d93a6e)",
+   icon:ico("M12 21s-8-4.9-8-11a4.6 4.6 0 0 1 8-3.1A4.6 4.6 0 0 1 20 10c0 6.1-8 11-8 11z"),
+   desc:"看视频复活后无敌更久，还顺手清掉更远的车流，起步稳稳当当。",
+   now:l=>"复活无敌 "+(3.2+l*1.6).toFixed(1)+" 秒 · 清路 "+(62+l*14)+" 米" },
+];
+const skillById = id => SKILLS.find(k=>k.id===id);
+const lv = id => G.skills[id]||0;
+function pipsHTML(cur, next){
+  let h='<span class="pips">';
+  for(let i=1;i<=SKILL_MAX;i++) h+='<i class="'+(i<=cur?"on":(next&&i===cur+1?"next":""))+'"></i>';
+  return h+"</span>";
+}
+function renderSkillTray(){
+  const owned = SKILLS.filter(k=>lv(k.id)>0);
+  $("skillTray").innerHTML = owned.map(k=>
+    '<span class="trayChip" title="'+k.name+' '+lv(k.id)+' 级"><span style="display:grid;place-items:center;width:19px;height:19px;border-radius:6px;background:'+k.color+';color:#fff">'+k.icon.replace("<svg",'<svg style="fill:#fff;width:13px;height:13px"')+"</span>"+k.name+pipsHTML(lv(k.id))+"</span>"
+  ).join("");
+  const slow=$("slowBtn");
+  slow.hidden = !(lv("slowmo")>0 && (G.state==="play"||G.state==="skill"));
+}
+function skillsListHTML(title){
+  const owned = SKILLS.filter(k=>lv(k.id)>0);
+  if(!owned.length) return "<h3>"+title+'</h3><div class="achNone">还没选过技能——吃满 100 金豆，车流就会停下来让你三选一。</div>';
+  return "<h3>"+title+'</h3><div class="skillList">'+owned.map(k=>
+    '<span class="trayChip"><span style="display:grid;place-items:center;width:19px;height:19px;border-radius:6px;background:'+k.color+'">'+k.icon.replace("<svg",'<svg style="fill:#fff;width:13px;height:13px"')+"</span>"+k.name+" Lv"+lv(k.id)+pipsHTML(lv(k.id))+"</span>"
+  ).join("")+"</div>";
+}
+let skillChoices=[];
+function openSkillChoice(){
+  const pool = SKILLS.filter(k=>lv(k.id)<SKILL_MAX);
+  if(!pool.length){ // 全满级了：直接发奖金
+    G.skillPending=0; G.score+=2000;
+    toast("全技能满级！","这一百豆直接换 2000 分奖金",1500);
+    return;
+  }
+  const bag=[...pool];
+  skillChoices=[];
+  while(skillChoices.length<Math.min(3,bag.length))
+    skillChoices.push(bag.splice(Math.floor(Math.random()*bag.length),1)[0]);
+  G.state="skill"; setChrome();
+  $("skillMilestone").textContent = G.nextSkillAt-100*Math.max(1,G.skillPending);
+  $("skillCards").innerHTML = skillChoices.map((k,i)=>{
+    const cur=lv(k.id);
+    return '<button class="skillCard'+(cur+1>=SKILL_MAX?" maxTag":"")+'" data-i="'+i+'">'
+      +'<span class="key">'+(i+1)+"</span>"
+      +'<span class="ic" style="background:'+k.color+'">'+k.icon+"</span>"
+      +"<h3>"+k.name+"</h3>"
+      +'<span class="lv">'+(cur? "Lv"+cur+" → Lv"+(cur+1) : "新技能 Lv1")+pipsHTML(cur,true)+"</span>"
+      +'<span class="desc">'+k.desc+"</span>"
+      +'<span class="now">'+k.now(cur+1)+"</span></button>";
+  }).join("");
+  document.querySelectorAll(".skillCard").forEach(b=>
+    b.addEventListener("click",()=>pickSkill(+b.dataset.i)));
+  show("skillWrap",true);
+  sfx.revive(); if(navigator.vibrate) navigator.vibrate(35);
+}
+function pickSkill(i){
+  const k=skillChoices[i]; if(!k || G.state!=="skill") return;
+  G.skills[k.id]=Math.min(SKILL_MAX, lv(k.id)+1);
+  if(k.id==="shield") G.shieldCharges += lv("shield");
+  G.stats.skills++; DAY.skills++;
+  G.skillPending=Math.max(0,G.skillPending-1);
+  show("skillWrap",false);
+  toast(k.name+" Lv"+lv(k.id)+"！", k.now(lv(k.id)), 1400);
+  tone(880,0,.14,"triangle",.15); tone(1320,.09,.22,"triangle",.14);
+  if(G.skillPending>0){ openSkillChoice(); }
+  else{
+    G.state="play";
+    G.shieldT=Math.max(G.shieldT,1.1); // 起步保护，别一恢复就撞上
+    setChrome();
+  }
+  renderSkillTray(); updateHUD(true);
+}
+
+/* ============================================================
+   今日任务（按日期定题，本次打开期间累计）+ 成就
+   ============================================================ */
+const DAY = { distance:0, coins:0, near:0, smash:0, nitro:0, letters:0, escapes:0, skills:0, maxCombo:0, done:{} };
+const MISSION_POOL = [
+ { key:"distance", targets:[3000,5000,8000], label:t=>"累计跑满 "+t+" 米", fmt:v=>Math.floor(v) },
+ { key:"coins", targets:[150,260,400], label:t=>"吃掉 "+t+" 颗金豆", fmt:v=>v },
+ { key:"near", targets:[12,20,32], label:t=>"擦肩而过 "+t+" 次", fmt:v=>v },
+ { key:"smash", targets:[8,15,25], label:t=>"氮气撞开 "+t+" 辆车/路障", fmt:v=>v },
+ { key:"nitro", targets:[5,8,12], label:t=>"喝掉 "+t+" 瓶氮气", fmt:v=>v },
+ { key:"letters", targets:[3,6,9], label:t=>"收集 "+t+" 个字母（P·O·U）", fmt:v=>v },
+ { key:"escapes", targets:[1,2,3], label:t=>"甩掉警车 "+t+" 次", fmt:v=>v },
+ { key:"skills", targets:[3,5,8], label:t=>"选 "+t+" 次技能", fmt:v=>v },
+ { key:"maxCombo", targets:[18,28,40], label:t=>"单次连吃达到 "+t+" 豆", fmt:v=>v },
+];
+const _now=new Date();
+const DAY_SEED = _now.getFullYear()*10000+(_now.getMonth()+1)*100+_now.getDate();
+const MISSIONS = (()=>{ // 日期种子洗牌，每天三道题不一样
+  const idx=MISSION_POOL.map((_,i)=>i);
+  let seed=DAY_SEED;
+  const rand=()=>{ seed=(seed*1103515245+12345)%2147483648; return seed/2147483648; };
+  for(let i=idx.length-1;i>0;i--){ const j=Math.floor(rand()*(i+1)); [idx[i],idx[j]]=[idx[j],idx[i]]; }
+  return idx.slice(0,3).map(i=>{
+    const m=MISSION_POOL[i];
+    return { ...m, target:m.targets[Math.floor(rand()*3)] };
+  });
+})();
+function renderMissions(){
+  $("mDate").textContent = (_now.getMonth()+1)+" 月 "+_now.getDate()+" 日 · 三道题";
+  $("mList").innerHTML = MISSIONS.map(m=>{
+    const v=Math.min(DAY[m.key], m.target), done=DAY[m.key]>=m.target;
+    return '<div class="mRow'+(done?" done":"")+'"><span class="tick">'+(done?"✓":"")+'</span>'
+      +'<span class="mLabel">'+m.label(m.target)+'</span>'
+      +'<span class="mBar"><i style="width:'+Math.round(v/m.target*100)+'%"></i></span>'
+      +'<span class="mNum">'+m.fmt(v)+"/"+m.target+"</span></div>";
+  }).join("");
+}
+function checkMissions(){
+  let changed=false;
+  for(const m of MISSIONS){
+    if(!DAY.done[m.key] && DAY[m.key]>=m.target){
+      DAY.done[m.key]=true; changed=true; G.score+=800;
+      toast("今日任务完成！", m.label(m.target)+" · +800 分", 1600);
+      sfx.revive();
+    }
+  }
+  if(changed) renderMissions();
+}
+const ACHIEVEMENTS = [
+ { id:"d2k", name:"夜行侠", test:()=>G.distance>=2000, tip:"单局跑满 2000 米" },
+ { id:"d5k", name:"马拉松猫", test:()=>G.distance>=5000, tip:"单局跑满 5000 米" },
+ { id:"dawn", name:"跑到天亮", test:()=>G.stats.dayDist>300, tip:"在白天跑满 300 米" },
+ { id:"c200", name:"金豆大亨", test:()=>G.coins>=200, tip:"单局吃 200 金豆" },
+ { id:"c400", name:"金豆罐满了", test:()=>G.coins>=400, tip:"单局吃 400 金豆" },
+ { id:"combo25", name:"连吃大师", test:()=>G.stats.maxCombo>=25, tip:"连吃 25 豆不断链" },
+ { id:"near20", name:"擦肩艺术家", test:()=>G.stats.near>=20, tip:"擦肩而过 20 次" },
+ { id:"smash15", name:"公路推土机", test:()=>G.stats.smash>=15, tip:"氮气撞开 15 辆" },
+ { id:"letters", name:"字母收藏家", test:()=>G.stats.letterSets>=1, tip:"集齐 P·O·U" },
+ { id:"escape", name:"甩掉警车", test:()=>G.stats.escapes>=1, tip:"从警车追逐里脱身" },
+ { id:"rain", name:"雨夜车手", test:()=>G.stats.rainDist>400, tip:"雨天跑满 400 米" },
+ { id:"fog", name:"雾中穿梭", test:()=>G.stats.fogDist>400, tip:"雾天跑满 400 米" },
+ { id:"tunnel", name:"隧道探险家", test:()=>G.stats.tunnelDist>200, tip:"穿过一整条隧道" },
+ { id:"build", name:"工地常客", test:()=>G.stats.buildDist>250, tip:"跑完一个施工区" },
+ { id:"gem3", name:"宝石猎人", test:()=>G.stats.gems>=3, tip:"捡到 3 颗宝石" },
+ { id:"maxskill", name:"满级技能", test:()=>SKILLS.some(k=>lv(k.id)>=SKILL_MAX), tip:"任意技能升到 4 级" },
+ { id:"tanker", name:"油罐车克星", test:()=>G.stats.tankers>=1, tip:"氮气撞翻一辆油罐车" },
+ { id:"survivor", name:"九命归来", test:()=>G.revives>=2, tip:"单局复活两次还继续跑" },
+];
+function checkAchievements(quiet){
+  for(const a of ACHIEVEMENTS){
+    if(!G.achGot[a.id] && a.test()){
+      G.achGot[a.id]=true;
+      if(!quiet){ toast("成就 · "+a.name, a.tip, 1300); tone(1046,0,.16,"triangle",.13); tone(1568,.1,.24,"triangle",.11); }
+    }
+  }
+}
+function freshStats(){
+  return { near:0, smash:0, nitro:0, letters:0, letterSets:0, maxCombo:0, escapes:0,
+    skills:0, gems:0, stars:0, tankers:0, rainDist:0, fogDist:0, tunnelDist:0, buildDist:0, dayDist:0 };
+}
+G.stats = freshStats();
+
+/* ============================================================
+   昼夜 / 天气 / 路段事件（隧道 · 施工区 · 警车追逐）
+   ============================================================ */
+function hexLerp(a,b,t){
+  const pa=parseInt(a.slice(1),16), pb=parseInt(b.slice(1),16);
+  const c=i=>Math.round(lerp((pa>>i)&255,(pb>>i)&255,t));
+  return "rgb("+c(16)+","+c(8)+","+c(0)+")";
+}
+const PHASES = [ // [距离, 名字, 天空5色, 星星, 远山, 近山, 城市, 草地远, 草地近, 白天度]
+ [0,   "夜晚", ["#141033","#2b2160","#6b3a7a","#c95f4e","#f09a52"], 1,   "#3a2a66","#291d52","#1d1544","#1c2b46","#12241f", 0],
+ [800, "夜晚", ["#141033","#2b2160","#6b3a7a","#c95f4e","#f09a52"], 1,   "#3a2a66","#291d52","#1d1544","#1c2b46","#12241f", 0],
+ [1080,"黎明", ["#2b2a66","#5a4a8a","#b06a8a","#f0906a","#ffc27a"], .25, "#4a3a72","#382a5e","#2c2150","#24404e","#173028", .35],
+ [1350,"白天", ["#2f7fc4","#4fa3dc","#7cc3ea","#a8dcf2","#cfeef8"], 0,   "#5a7aa8","#44648e","#38547c","#2e6b4a","#1f5238", 1],
+ [1900,"白天", ["#2f7fc4","#4fa3dc","#7cc3ea","#a8dcf2","#cfeef8"], 0,   "#5a7aa8","#44648e","#38547c","#2e6b4a","#1f5238", 1],
+ [2180,"黄昏", ["#241a52","#4a2a6e","#8a3a6e","#e06a4e","#f7a24e"], .4,  "#3e2c66","#2e2054","#221748","#1e2e44","#14261f", .25],
+ [2450,"夜晚", ["#141033","#2b2160","#6b3a7a","#c95f4e","#f09a52"], 1,   "#3a2a66","#291d52","#1d1544","#1c2b46","#12241f", 0],
+ [3200,"夜晚", ["#141033","#2b2160","#6b3a7a","#c95f4e","#f09a52"], 1,   "#3a2a66","#291d52","#1d1544","#1c2b46","#12241f", 0],
+];
+function palette(){
+  const d=((G.distance%3200)+3200)%3200;
+  let a=PHASES[0], b=PHASES[PHASES.length-1];
+  for(let i=0;i<PHASES.length-1;i++) if(d>=PHASES[i][0]&&d<=PHASES[i+1][0]){ a=PHASES[i]; b=PHASES[i+1]; break; }
+  const t=b[0]===a[0]?0:clamp((d-a[0])/(b[0]-a[0]),0,1);
+  G.phaseName = t<.5?a[1]:b[1];
+  return { sky:a[2].map((c,i)=>hexLerp(c,b[2][i],t)), stars:lerp(a[3],b[3],t),
+    mtn1:hexLerp(a[4],b[4],t), mtn2:hexLerp(a[5],b[5],t), city:hexLerp(a[6],b[6],t),
+    grass1:hexLerp(a[7],b[7],t), grass2:hexLerp(a[8],b[8],t), day:lerp(a[9],b[9],t) };
+}
+const WEATHER_NAME={ clear:"", rain:"雨天 · 路面打滑", fog:"雾天 · 视野变差" };
+function setWeather(w, quiet){
+  G.weather=w;
+  if(!quiet && G.state==="play"){
+    if(w==="rain") toast("下雨啦","路面打滑，换道会变迟钝——提前变道",1500);
+    else if(w==="fog") toast("起雾了","看不了多远，雷达和慢动作这时候最值钱",1500);
+    else toast("天放晴了","",900);
+  }
+  paintEnvPill();
+}
+function paintEnvPill(){
+  const bits=[];
+  if(G.event) bits.push({tunnel:"隧道",construction:"施工区",chase:"警车追逐！"}[G.event.type]);
+  if(G.weather!=="clear") bits.push(WEATHER_NAME[G.weather]);
+  if(G.doubleT>0) bits.push("双倍分 "+Math.ceil(G.doubleT)+"s");
+  const el=$("envPill");
+  el.textContent=bits.join(" · ");
+  el.hidden=!bits.length;
+}
+function startEvent(type){
+  if(type==="tunnel"){
+    G.event={type, start:G.distance, until:G.distance+270};
+    toast("进隧道！","灯光全开，隧道里金豆排得更密",1400);
+  } else if(type==="construction"){
+    G.event={type, start:G.distance, until:G.distance+310};
+    toast("前方施工区","路障锥桶一大片，认准绿色箭头那条道",1500);
+  } else if(type==="chase"){
+    G.event={type, start:G.distance, until:G.distance+900};
+    G.chase={ phase:"follow", t:0, lunges:0, target:G.lane, laneF:G.laneF, depth:0, siren:0 };
+    toast("警车追上来了！","它会锁定车道扑过来，警告闪烁时赶紧换道",1700);
+    if(navigator.vibrate) navigator.vibrate([60,40,60]);
+  }
+  paintEnvPill();
+}
+function endEvent(){
+  const e=G.event; G.event=null;
+  if(e && e.type!=="chase") toast(e.type==="tunnel"?"出隧道啦":"施工区通过","",850);
+  G.nextEventAt=G.distance+rnd(340,580);
+  paintEnvPill();
+}
+function tunnelFactor(){
+  if(!G.event || G.event.type!=="tunnel") return 0;
+  return clamp(Math.min((G.distance-G.event.start)/36,(G.event.until-G.distance)/36),0,1);
+}
+function updateEnv(dt, step){
+  if(G.distance>=G.nextWeatherAt){
+    const opts=["clear","rain","clear","fog"].filter(w=>w!==G.weather);
+    setWeather(opts[Math.floor(Math.random()*opts.length)]);
+    G.nextWeatherAt=G.distance+rnd(480,760);
+  }
+  if(!G.event && G.distance>=G.nextEventAt){
+    if(!G.eventBag.length){
+      G.eventBag=["construction","tunnel","chase"];
+      for(let i=2;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [G.eventBag[i],G.eventBag[j]]=[G.eventBag[j],G.eventBag[i]]; }
+    }
+    startEvent(G.eventBag.shift());
+  }
+  if(G.event && G.event.type!=="chase" && G.distance>=G.event.until) endEvent();
+  if(G.weather==="rain") G.stats.rainDist+=step;
+  if(G.weather==="fog") G.stats.fogDist+=step;
+  if(G.event&&G.event.type==="tunnel") G.stats.tunnelDist+=step;
+  if(G.event&&G.event.type==="construction") G.stats.buildDist+=step;
+  if(palette().day>.6) G.stats.dayDist+=step;
+  /* 警车追逐：跟随 → 锁定警告 → 扑上来 → 退开，三轮后脱身 */
+  const c=G.chase;
+  if(c){
+    c.t+=dt; c.siren+=dt;
+    if(c.phase==="follow"){
+      c.target=G.lane;
+      c.laneF+=(G.laneF-c.laneF)*Math.min(1,dt*1.7);
+      c.depth=lerp(c.depth,0,dt*2);
+      if(c.t>1.9){ c.phase="warn"; c.t=0; c.target=G.lane;
+        tone(740,0,.12,"square",.05,980); tone(980,.14,.12,"square",.05,740); }
+    } else if(c.phase==="warn"){
+      c.laneF+=(c.target-c.laneF)*Math.min(1,dt*4.5);
+      if(c.t>0.85){ c.phase="lunge"; c.t=0; }
+    } else if(c.phase==="lunge"){
+      c.depth=clamp(c.t/0.42,0,1);
+      if(c.t>=0.42){
+        c.phase="retreat"; c.t=0; c.lunges++;
+        const m=metrics(), pr=project(0,m);
+        if(Math.abs(G.laneF-c.target)<0.52 && G.nitroT<=0){
+          if(G.shieldCharges>0){
+            G.shieldCharges--; G.shieldT=Math.max(G.shieldT,1.4);
+            toast("护盾挡住警车！","还剩 "+G.shieldCharges+" 次护盾",1100);
+          } else {
+            G.shake=Math.max(G.shake,.65); G.combo=0; G.slowT=Math.max(G.slowT,1.1);
+            sfx.smash(); if(navigator.vibrate) navigator.vibrate(90);
+            toast("被警车顶了一下！","连吃断了，车也慢了——下次警告一闪就换道",1300);
+          }
+          burst(laneX(G.laneF,pr,m),m.baseY-10,20,["#ff5a4e","#4f8ff5","#fff3df"],3.4);
+        } else {
+          G.score+=200;
+          floater(laneX(G.laneF,pr,m),m.baseY-m.laneW0*1.15,"躲开警车 +200","#a7f3c9",20);
+          sfx.near();
+        }
+        updateHUD(true);
+      }
+    } else if(c.phase==="retreat"){
+      c.depth=lerp(c.depth,0,dt*3);
+      if(c.t>0.9){
+        if(c.lunges>=3){
+          G.chase=null; G.stats.escapes++; DAY.escapes++; G.score+=600;
+          toast("甩掉警车啦！","Pou 得意地甩了甩尾巴 · +600 分",1600);
+          sfx.revive(); endEvent(); checkMissions();
+        } else { c.phase="follow"; c.t=0; }
+      }
+    }
+  }
+}
+function safeLaneAhead(){
+  // 找前方最近一排障碍，返回 {z, safe:[车道]}
+  let best=null;
+  for(const e of G.entities){
+    if(e.dead || e.type==="coin"||e.type==="nitro"||e.type==="letter"||e.type==="gem"||e.type==="star"||e.type==="wrench"||e.type==="cone") continue;
+    if(e.z>4 && (!best || e.z<best.z)) best=e;
+  }
+  if(!best) return null;
+  const blocked=new Set();
+  for(const e of G.entities){
+    if(e.dead || Math.abs(e.z-best.z)>5) continue;
+    if(["car","truck","barrier","tanker"].includes(e.type)) blocked.add(e.lane);
+  }
+  const safe=[];
+  for(let l=0;l<G.lanes;l++) if(!blocked.has(l)) safe.push(l);
+  return safe.length?{z:best.z,safe}:null;
+}
 
 function metrics(){
   const horizon = H*0.335;
@@ -492,12 +1014,16 @@ function metrics(){
   const roadW0 = Math.min(W*0.94, G.lanes===4 ? 660 : 590);
   return { horizon, baseY, roadW0, laneW0: roadW0/G.lanes };
 }
-function curveAt(){ return Math.sin(G.distance*0.0038)*0.62 + Math.sin(G.distance*0.0012+1.7)*0.38; }
+function curveAt(){
+  const d=G.distance;
+  // 平缓弯 + 偶尔一段急弯（三次方把峰值顶尖），急弯时车身还会往外甩
+  return Math.sin(d*0.0038)*0.55 + Math.pow(Math.sin(d*0.00105+1.7),3)*0.95;
+}
 function project(z, m){
   const p = 24/(Math.max(z,-6)+24);
   const y = m.horizon + (m.baseY-m.horizon)*p;
   const w = m.roadW0*p;
-  const cx = W/2 + curveAt()*Math.pow(1-Math.min(p,1),2)*Math.min(W*0.15,150);
+  const cx = W/2 + curveAt()*Math.pow(1-Math.min(p,1),2)*Math.min(W*0.21,215);
   return { p, y, w, cx };
 }
 function laneX(lane, pr, m){ return pr.cx + (lane-(G.lanes-1)/2)*(pr.w/G.lanes); }
@@ -555,6 +1081,8 @@ function setChrome(){
   show("hud", inGame); show("ctlL", G.state==="play"); show("ctlR", G.state==="play");
   show("pauseBtn", G.state==="play"||G.state==="ready");
   show("menu", G.state==="menu");
+  if(G.state==="menu") renderMissions();
+  renderSkillTray();
 }
 let toastTimer=null;
 function toast(main, sub, ms){
@@ -569,6 +1097,13 @@ function resetRun(){
   G.entities=[]; G.particles=[]; G.floaters=[];
   G.spawnIn=30; G.nitroIn=rnd(300,420); G.nitroT=0; G.shieldT=0; G.slowT=0;
   G.shake=0; G.revives=0; G.tilt=0;
+  G.skills={}; G.nextSkillAt=100; G.skillPending=0; G.shieldCharges=0;
+  G.slowmoT=0; G.slowmoCd=0; G.doubleT=0; G.autoCd=0;
+  G.letterIdx=0; G.nextLetterAt=280;
+  G.weather="clear"; G.nextWeatherAt=rnd(650,850);
+  G.event=null; G.chase=null; G.eventBag=[]; G.nextEventAt=rnd(480,600);
+  G.stats=freshStats(); G.achGot={}; G.achTimer=0;
+  show("skillWrap",false); paintEnvPill();
   // 开局先送一串金豆热身，前面路上已经有车了，不用空跑
   for(let i=0;i<6;i++) G.entities.push({type:"coin", lane:G.lane, z:30+i*4.5});
   [88,122,156].forEach(z=>spawnRow(z));
@@ -583,7 +1118,7 @@ function gameOver(){
   G.state="over"; setChrome();
   const sc=Math.floor(G.score), isBest = sc>G.best && sc>0;
   if(isBest) G.best=sc;
-  $("overTitle").textContent = G.crashWhat==="barrier" ? "撞上路障啦！" : G.crashWhat==="truck" ? "追尾大货车！" : "撞车啦！";
+  $("overTitle").textContent = G.crashWhat==="barrier" ? "撞上路障啦！" : G.crashWhat==="truck" ? "追尾大货车！" : G.crashWhat==="tanker" ? "撞上油罐车啦！" : "撞车啦！";
   $("overFlavor").textContent = G.revives>0
     ? "Pou 又揉了揉耳朵——刚才复活跑的那段不算白跑，分数都留着呢。"
     : "Pou 揉了揉耳朵，猫耳小车冒着小烟，还想再跑一程。";
@@ -592,6 +1127,13 @@ function gameOver(){
   $("finalCoins").textContent = G.coins;
   $("finalBest").textContent = G.best.toLocaleString();
   show("newBest", isBest);
+  checkAchievements(true); checkMissions(); renderMissions();
+  $("overSkills").innerHTML = skillsListHTML("本局技能");
+  const got=ACHIEVEMENTS.filter(a=>G.achGot[a.id]);
+  $("achBox").innerHTML = "<h3>本局成就 "+got.length+" / "+ACHIEVEMENTS.length+"</h3>"
+    + (got.length
+      ? '<div class="achGrid">'+got.map(a=>'<span class="achChip" title="'+a.tip+'"><span class="medal">★</span>'+a.name+"</span>").join("")+"</div>"
+      : '<div class="achNone">这局还没点亮成就——跑满 2000 米或集齐 P·O·U 就有第一枚。</div>');
   show("over",true);
 }
 function fmtDist(d){ return d>=1000 ? (d/1000).toFixed(2)+"km" : Math.floor(d)+"m"; }
@@ -604,15 +1146,19 @@ function doCrash(what, x, y){
 function revive(how){
   closeVideo();
   // 清掉前方一段路的车辆路障，金豆留着；当前距离/分数/金豆原样保留
-  G.entities = G.entities.filter(e => e.type==="coin" || e.type==="nitro" || e.z>62);
+  const clearTo = 62 + lv("revive")*14;
+  G.entities = G.entities.filter(e => !["car","truck","barrier","tanker"].includes(e.type) || e.z>clearTo);
   G.spawnIn = Math.max(G.spawnIn, 30);
-  G.shieldT = 3.2; G.slowT = 1.6; G.combo=0; G.revives++; G.tilt=0;
+  G.chase=null; if(G.event&&G.event.type==="chase"){ G.event=null; G.nextEventAt=G.distance+rnd(400,650); paintEnvPill(); }
+  G.shieldT = 3.2 + lv("revive")*1.6; G.slowT = 1.6; G.combo=0; G.revives++; G.tilt=0;
   G.state="play"; setChrome(); sfx.revive();
   toast("复活啦！", (how==="auto"?"视频播完了 · ":"")+"短暂无敌中，继续冲",1400);
 }
 function pauseGame(){
   if(G.state!=="play" && G.state!=="ready") return;
-  G.pausedFrom=G.state; G.state="pause"; setChrome(); show("pauseMenu",true);
+  G.pausedFrom=G.state; G.state="pause"; setChrome();
+  $("pauseSkills").innerHTML = skillsListHTML("已选技能 · 距下一技能还差 "+Math.max(0,G.nextSkillAt-G.coins)+" 豆");
+  show("pauseMenu",true);
 }
 $("startBtn").addEventListener("click", startGame);
 $("againBtn").addEventListener("click", startGame);
@@ -665,8 +1211,21 @@ window.addEventListener("keydown", e=>{
     else if(G.state==="pause") $("resumeBtn").click();
     e.preventDefault();
   }
+  else if(G.state==="skill" && ["1","2","3"].includes(e.key)){ pickSkill(+e.key-1); }
+  else if(e.key==="s"||e.key==="S"||e.key==="ArrowDown"){ fireSlowmo(); e.preventDefault(); }
   else if(e.key==="Escape"||e.key==="p"||e.key==="P"){ G.state==="pause" ? $("resumeBtn").click() : pauseGame(); }
 });
+
+/* 慢动作：车流变慢，换道不慢 */
+function fireSlowmo(){
+  if(G.state!=="play" || !lv("slowmo") || G.slowmoCd>0 || G.slowmoT>0) return;
+  G.slowmoT = 2.2 + lv("slowmo")*0.9;
+  G.slowmoCd = 17 - lv("slowmo")*2.5 + G.slowmoT;
+  tone(1200,0,.5,"sine",.1,300);
+  if(navigator.vibrate) navigator.vibrate(30);
+  toast("慢动作！","车流慢下来了，赶紧找缝",800);
+}
+$("slowBtn").addEventListener("pointerdown", e=>{ e.preventDefault(); fireSlowmo(); });
 
 /* ---------------- 生成车流 ---------------- */
 const CAR_COLORS=[
@@ -678,13 +1237,16 @@ function spawnRow(zPos){
   // 安全通道每排最多挪一格，保证一定躲得过去
   G.safeLane = clamp(G.safeLane + [-1,0,0,1][Math.floor(Math.random()*4)], 0, G.lanes-1);
   const diff = clamp(G.distance/3800,0,1);
-  const blockP = 0.52 + diff*0.3 + (G.lanes===4?0.06:0);
+  const inBuild = G.event && G.event.type==="construction";
+  const inTunnel = G.event && G.event.type==="tunnel";
+  const blockP = 0.52 + diff*0.3 + (G.lanes===4?0.06:0) + (inBuild?0.22:0);
   let placed=0;
   for(let l=0;l<G.lanes;l++){
     if(l===G.safeLane) continue;
     if(Math.random()<blockP){
       const r=Math.random();
-      const type = r<0.16 ? "truck" : r<0.38 ? "barrier" : "car";
+      const type = inBuild ? (r<0.62?"barrier":r<0.78?"truck":"car")
+        : r<0.09 ? "tanker" : r<0.24 ? "truck" : r<0.42 ? "barrier" : "car";
       G.entities.push({type, lane:l, z:z+rnd(-2,2),
         color:CAR_COLORS[Math.floor(Math.random()*CAR_COLORS.length)],
         seed:Math.random()*100, passed:false});
@@ -695,15 +1257,39 @@ function spawnRow(zPos){
     const l=(G.safeLane+1+Math.floor(Math.random()*(G.lanes-1)))%G.lanes;
     G.entities.push({type:"car",lane:l,z,color:CAR_COLORS[Math.floor(Math.random()*CAR_COLORS.length)],seed:Math.random()*100,passed:false});
   }
-  // 金豆串多半铺在安全通道上，偶尔冒险铺到旁边
+  // 施工区沿安全车道摆锥桶（纯装饰，压过去没事）
+  if(inBuild){
+    for(let i=0;i<5;i++){
+      G.entities.push({type:"cone", lane:G.safeLane, fl:G.safeLane-0.52, z:z-4+i*6});
+      G.entities.push({type:"cone", lane:G.safeLane, fl:G.safeLane+0.52, z:z-4+i*6});
+    }
+  }
+  // 字母 P→O→U 依次出现，永远刷当前缺的那个
+  if(G.distance>=G.nextLetterAt && !G.entities.some(e=>e.type==="letter")){
+    G.entities.push({type:"letter", lane:G.safeLane, z:z+12, ch:"POU"[G.letterIdx]});
+    G.nextLetterAt = G.distance + rnd(300,460);
+  }
+  // 幸运道具：宝石 / 双倍星 / 扳手
+  if(Math.random() < 0.07 + lv("lucky")*0.06){
+    const kind=["gem","gem","star","wrench"][Math.floor(Math.random()*4)];
+    G.entities.push({type:kind, lane:G.safeLane, z:z+16});
+  }
+  // 金豆串多半铺在安全通道上，偶尔冒险铺到旁边；隧道里排得更密
   if(G.nitroIn<=0){
     G.entities.push({type:"nitro", lane:G.safeLane, z:z+10});
-    G.nitroIn = rnd(360,560);
-  } else if(Math.random()<0.72){
+    G.nitroIn = Math.max(170, rnd(360,560) - lv("lucky")*45);
+  } else if(Math.random()<(inTunnel?0.92:0.76)){
     const risky = Math.random()<0.22;
     const l = risky ? clamp(G.safeLane+(Math.random()<.5?-1:1),0,G.lanes-1) : G.safeLane;
-    const n = 4+Math.floor(Math.random()*4);
-    for(let i=0;i<n;i++) G.entities.push({type:"coin", lane:l, z:z+5+i*4.2});
+    const n = (inTunnel?7:5)+Math.floor(Math.random()*4);
+    const shape = Math.random();
+    for(let i=0;i<n;i++){
+      // 直串 / 蛇形 / 弧线三种豆形轮着来
+      let fl=l;
+      if(shape>0.72) fl = clamp(l + Math.sin(i*1.1)*0.9, 0, G.lanes-1);
+      else if(shape>0.5) fl = clamp(l + (i/(n-1)-0.5)*1.4*(l>=(G.lanes-1)/2?-1:1), 0, G.lanes-1);
+      G.entities.push({type:"coin", lane:Math.round(fl), fl, z:z+5+i*4.2});
+    }
   }
 }
 
@@ -763,18 +1349,42 @@ function update(dt){
   const cruise = Math.min(46, 19.5 + G.distance*0.0062);
   G.nitroT=Math.max(0,G.nitroT-dt); G.shieldT=Math.max(0,G.shieldT-dt);
   G.slowT=Math.max(0,G.slowT-dt); G.nearCd=Math.max(0,G.nearCd-dt);
+  G.slowmoT=Math.max(0,G.slowmoT-dt); G.slowmoCd=Math.max(0,G.slowmoCd-dt);
+  G.autoCd=Math.max(0,G.autoCd-dt);
+  if(G.doubleT>0){ G.doubleT=Math.max(0,G.doubleT-dt); if(Math.abs(G.doubleT%1)<dt) paintEnvPill(); }
   let target = cruise + (G.nitroT>0?11:0);
   if(G.slowT>0) target *= 0.55+0.45*(1-G.slowT/1.6);
-  G.speed = lerp(G.speed, target, Math.min(1,dt*(G.nitroT>0?2.2:0.85)));
+  if(G.slowmoT>0) target *= 0.42;
+  G.speed = lerp(G.speed, target, Math.min(1,dt*(G.nitroT>0||G.slowmoT>0?2.6:0.85)));
   const step = G.speed*dt;
-  G.distance += step;
-  G.score += step*(G.nitroT>0?2:1);
+  G.distance += step; DAY.distance += step;
+  G.score += step*(G.nitroT>0?2:1)*(G.doubleT>0?2:1);
+  updateEnv(dt, step);
+  G.achTimer-=dt;
+  if(G.achTimer<=0){ G.achTimer=0.6; checkAchievements(); checkMissions(); }
   if(G.comboT>0){ G.comboT-=dt; if(G.comboT<=0) G.combo=0; }
 
-  /* 换道手感 */
+  /* 换道手感：灵猫换道更快，雨天打滑更迟钝，急弯往外甩一点 */
   const prev=G.laneF;
-  G.laneF += (G.lane-G.laneF)*Math.min(1,dt*9.5);
-  G.tilt = lerp(G.tilt, clamp((G.laneF-prev)/Math.max(dt,.001)*0.045,-.16,.16), Math.min(1,dt*10));
+  const grip = (G.weather==="rain" && !tunnelFactor()) ? 0.58 : 1;
+  G.laneF += (G.lane-G.laneF)*Math.min(1,dt*9.5*(1+lv("agility")*0.32)*grip);
+  if(grip<1 && Math.abs(G.lane-G.laneF)>0.25 && Math.random()<.5){ // 雨天水花
+    const m0=metrics(), pr0=project(0,m0);
+    G.particles.push({x:laneX(G.laneF,pr0,m0)+rnd(-40,40),y:m0.baseY-4,vx:rnd(-90,90),vy:rnd(-160,-60),
+      life:rnd(.3,.6),t:0,r:rnd(1.6,3.4),c:"rgba(180,220,255,.85)"});
+  }
+  G.tilt = lerp(G.tilt, clamp((G.laneF-prev)/Math.max(dt,.001)*0.045,-.16,.16) - curveAt()*0.035*clamp(G.speed/34,0,1.2), Math.min(1,dt*10));
+  /* 躲避雷达 4 级：临撞自动换道 */
+  if(lv("hint")>=4 && G.autoCd<=0 && G.nitroT<=0){
+    const ahead=safeLaneAhead();
+    if(ahead && ahead.z<15 && !ahead.safe.includes(G.lane)){
+      const dest=ahead.safe.sort((a,b)=>Math.abs(a-G.lane)-Math.abs(b-G.lane))[0];
+      changeLane(Math.sign(dest-G.lane)); G.autoCd=6;
+      const m0=metrics();
+      floater(W/2,m0.baseY-m0.laneW0*1.3,"雷达自动躲避！","#7ee7c8",19);
+      tone(1320,0,.12,"sine",.1,1760);
+    }
+  }
 
   G.spawnIn-=step; G.nitroIn-=step;
   if(G.spawnIn<=0){
@@ -785,36 +1395,91 @@ function update(dt){
   const m=metrics();
   for(const e of G.entities){
     e.z -= step;
-    if(e.dead) continue;
-    const dl = Math.abs(G.laneF-e.lane);
+    if(e.dead || e.type==="cone") continue;
+    if(e.fl==null) e.fl=e.lane;
+    /* 金豆磁铁：范围内的豆子自己飞过来 */
+    if(e.type==="coin" && lv("magnet") && e.z<12+lv("magnet")*5 && e.z>-2
+       && Math.abs(e.fl-G.laneF)<0.9+lv("magnet")*0.45){
+      e.fl += (G.laneF-e.fl)*Math.min(1,dt*(3.2+lv("magnet")*1.4));
+    }
+    const dl = Math.abs(G.laneF-(e.type==="coin"?e.fl:e.lane));
+    const grab = (kind)=>{
+      e.dead=true;
+      const pr=project(Math.max(e.z,0),m);
+      return { x:laneX(e.type==="coin"?e.fl:e.lane,pr,m), y:m.baseY-m.laneW0*.42 };
+    };
     if(e.type==="coin"){
       if(e.z<2.2 && e.z>-2.4 && dl<0.62){
-        e.dead=true; G.coins++; G.combo++; G.comboT=2.6;
-        const gain = 20 + Math.min(G.combo-1,15)*3;
+        const {x,y}=grab();
+        G.coins++; DAY.coins++; G.combo++;
+        G.comboT=2.6+lv("combo")*0.7;
+        G.stats.maxCombo=Math.max(G.stats.maxCombo,G.combo);
+        DAY.maxCombo=Math.max(DAY.maxCombo,G.combo);
+        const gain = Math.round((20+lv("value")*14 + Math.min(G.combo-1,15)*3*(1+lv("combo"))) * (G.doubleT>0?2:1));
         G.score += gain; sfx.coin(G.combo);
-        const pr=project(Math.max(e.z,0),m);
-        const x=laneX(e.lane,pr,m), y=m.baseY-m.laneW0*.42;
         burst(x,y,9,["#ffd23e","#fff2b8","#ff9a2e"],2.2);
         floater(x,y-18,"+"+gain,"#ffd23e",18);
-        if(G.combo>0 && G.combo%10===0) toast("连吃 "+G.combo+" 豆！","Pou 的金豆罐又沉了点",900);
+        if(G.coins>=G.nextSkillAt){ G.nextSkillAt+=100; G.skillPending++; }
+        else if(G.combo>0 && G.combo%10===0) toast("连吃 "+G.combo+" 豆！","Pou 的金豆罐又沉了点",900);
+      }
+    } else if(e.type==="letter"){
+      if(e.z<2.6 && e.z>-2.8 && dl<0.7){
+        const {x,y}=grab();
+        G.letterIdx++; G.stats.letters++; DAY.letters++;
+        burst(x,y,26,["#ffd23e","#7ee7ff","#ff8ab0","#fff3df"],3.6);
+        sfx.revive();
+        if(G.letterIdx>=3){
+          G.letterIdx=0; G.stats.letterSets++; G.score+=1000;
+          G.nitroT=Math.max(G.nitroT,3.6+lv("nitro")*1.3);
+          toast("集齐 P·O·U！","+1000 分，氮气直接点火",1700);
+        } else toast("字母 "+e.ch+" 到手！","还差 "+"POU".slice(G.letterIdx).split("").join("·"),1100);
+        checkMissions(); updateHUD(true);
+      }
+    } else if(e.type==="gem"||e.type==="star"||e.type==="wrench"){
+      if(e.z<2.6 && e.z>-2.8 && dl<0.7){
+        const {x,y}=grab();
+        if(e.type==="gem"){
+          G.stats.gems++; G.score+=300;
+          burst(x,y,20,["#5ed8e8","#b0f0ff","#fff3df"],3);
+          floater(x,y-24,"宝石 +300","#7ee7ff",20); tone(1568,0,.2,"sine",.14); tone(2093,.08,.26,"sine",.11);
+        } else if(e.type==="star"){
+          G.stats.stars++; G.doubleT=9; paintEnvPill();
+          burst(x,y,24,["#ffd23e","#fff2b8","#ff9a2e"],3.4);
+          toast("双倍星！","9 秒内所有分数翻倍",1200); sfx.nitro();
+        } else {
+          G.shieldCharges++;
+          burst(x,y,18,["#a7f3c9","#fff3df","#5eeaa0"],3);
+          toast("捡到扳手","护盾 +1 次（现在 "+G.shieldCharges+" 次）",1200); tone(660,0,.14,"triangle",.14);
+        }
+        updateHUD(true);
       }
     } else if(e.type==="nitro"){
       if(e.z<2.4 && e.z>-2.6 && dl<0.66){
-        e.dead=true; G.nitroT=3.6; sfx.nitro();
+        e.dead=true; G.nitroT=3.6+lv("nitro")*1.3; sfx.nitro();
+        G.stats.nitro++; DAY.nitro++;
         if(navigator.vibrate) navigator.vibrate(45);
         toast("氮气！","短暂无敌，撞开一切 · 分数翻倍",1000);
         const pr=project(0,m);
         burst(laneX(G.laneF,pr,m), m.baseY-m.laneW0*.4, 22, ["#7ee7ff","#1d7fe0","#fff3df"],3.4);
       }
     } else {
-      const hitW = e.type==="barrier" ? 0.5 : 0.58;
-      if(e.z<1.6 && e.z>-1.4 && dl<hitW){
-        if(G.nitroT>0){
-          e.dead=true; G.score+=100; sfx.smash(); G.shake=Math.max(G.shake,.35);
+      const hitW = (e.type==="barrier" ? 0.5 : e.type==="tanker" ? 0.62 : 0.58) * (1-lv("small")*0.08);
+      const zFront = e.type==="tanker" ? 2.6 : 1.6;
+      if(e.z<zFront && e.z>-1.4 && dl<hitW){
+        if(G.nitroT>0 || G.shieldCharges>0){
+          const byShield = G.nitroT<=0;
+          if(byShield){ G.shieldCharges--; G.shieldT=Math.max(G.shieldT,1.6); }
+          e.dead=true; G.stats.smash++; DAY.smash++;
+          const pts = e.type==="tanker"?300:100;
+          if(e.type==="tanker") G.stats.tankers++;
+          G.score+=pts*(G.doubleT>0?2:1); sfx.smash(); G.shake=Math.max(G.shake,e.type==="tanker"?.6:.35);
           const pr=project(0,m), x=laneX(e.lane,pr,m);
-          burst(x,m.baseY-m.laneW0*.4,30,["#7ee7ff","#ffb15e","#fff3df","#8d84b8"],4.4);
-          floater(x,m.baseY-m.laneW0*.85,"撞开！+100","#7ee7ff",21);
+          burst(x,m.baseY-m.laneW0*.4,e.type==="tanker"?52:30,
+            e.type==="tanker"?["#ffb15e","#ff7a1a","#ffd23e","#fff3df"]:["#7ee7ff","#ffb15e","#fff3df","#8d84b8"],e.type==="tanker"?5.6:4.4);
+          floater(x,m.baseY-m.laneW0*.85,(byShield?"护盾挡下！":e.type==="tanker"?"油罐车开花！":"撞开！")+"+"+pts, byShield?"#a7f3c9":"#7ee7ff",21);
+          if(byShield) toast("护盾剩 "+G.shieldCharges+" 次","",800);
           if(navigator.vibrate) navigator.vibrate(35);
+          updateHUD(true);
         } else if(G.shieldT>0){
           e.passed=true; // 无敌护盾里直接穿过去
         } else {
@@ -825,18 +1490,21 @@ function update(dt){
       } else if(!e.passed && e.z<-1.4){
         e.passed=true;
         if(dl<=1.08 && G.nearCd<=0 && G.speed>22){
-          G.nearCd=.55; G.score+=25; sfx.near();
+          G.nearCd=.55; G.stats.near++; DAY.near++;
+          const pts=(25+lv("near")*30)*(G.doubleT>0?2:1);
+          G.score+=pts; sfx.near();
           const pr=project(0,m);
-          floater(laneX(G.laneF,pr,m), m.baseY-m.laneW0*1.05, "擦肩而过 +25", "#a7f3c9", 17);
+          floater(laneX(G.laneF,pr,m), m.baseY-m.laneW0*1.05, "擦肩而过 +"+pts, "#a7f3c9", 17);
         }
       }
     }
   }
   G.entities = G.entities.filter(e=>!e.dead && e.z>-12);
   updateHUD();
+  if(G.skillPending>0 && G.state==="play") openSkillChoice();
 }
 let hudCache={};
-function updateHUD(){
+function updateHUD(force){
   const s=Math.floor(G.score).toLocaleString();
   if(hudCache.s!==s){ $("hudScore").textContent=s; hudCache.s=s; }
   const d=fmtDist(G.distance);
@@ -844,6 +1512,27 @@ function updateHUD(){
   if(hudCache.c!==G.coins){ $("hudCoins").textContent=G.coins; hudCache.c=G.coins; }
   const v=Math.round(G.speed*3.2);
   if(hudCache.v!==v){ $("hudSpeed").innerHTML=v+"<small>km/h</small>"; hudCache.v=v; }
+  /* 技能进度 / 字母 / 护盾 / 慢动作冷却 */
+  const prog = 100-(G.nextSkillAt-G.coins);
+  if(hudCache.prog!==prog||force){
+    hudCache.prog=prog;
+    $("skillFill").style.width=clamp(prog,0,100)+"%";
+    $("skillNum").textContent=clamp(prog,0,100)+"/100";
+  }
+  if(hudCache.letters!==G.letterIdx||force){
+    hudCache.letters=G.letterIdx;
+    $("lettersPill").innerHTML="POU".split("").map((c,i)=>'<span class="'+(i<G.letterIdx?"got":"miss")+'">'+c+"</span>").join("");
+  }
+  if(hudCache.shield!==G.shieldCharges||force){
+    hudCache.shield=G.shieldCharges;
+    $("hudShield").textContent=G.shieldCharges;
+    show("shieldPill", G.shieldCharges>0);
+  }
+  if(lv("slowmo")){
+    const b=$("slowBtn"), cooling=G.slowmoCd>0&&G.slowmoT<=0;
+    b.classList.toggle("cooling",cooling);
+    $("slowSub").textContent = G.slowmoT>0 ? G.slowmoT.toFixed(1)+"s" : cooling ? "冷却 "+Math.ceil(G.slowmoCd)+"s" : "点按发动";
+  }
   const showCombo = G.combo>=3;
   if(hudCache.combo!==G.combo || hudCache.sc!==showCombo){
     $("hudCombo").textContent=G.combo; show("comboPill",showCombo);
@@ -864,18 +1553,34 @@ function rr(x,y,w,h,r){
 function ellipse(x,y,rx,ry){ ctx.beginPath(); ctx.ellipse(x,y,Math.max(rx,.1),Math.max(ry,.1),0,0,Math.PI*2); }
 const STARS = Array.from({length:110},(_,i)=>({x:hash(i*3+1),y:hash(i*3+2)*.82,r:.6+hash(i*3+3)*1.5,ph:hash(i)*6.28}));
 
+let PAL=null; // 本帧昼夜调色板
 function drawSky(m){
+  const pal=PAL;
   const g=ctx.createLinearGradient(0,0,0,m.horizon*1.12);
-  g.addColorStop(0,"#141033"); g.addColorStop(.42,"#2b2160");
-  g.addColorStop(.74,"#6b3a7a"); g.addColorStop(.94,"#c95f4e"); g.addColorStop(1,"#f09a52");
+  g.addColorStop(0,pal.sky[0]); g.addColorStop(.42,pal.sky[1]);
+  g.addColorStop(.74,pal.sky[2]); g.addColorStop(.94,pal.sky[3]); g.addColorStop(1,pal.sky[4]);
   ctx.fillStyle=g; ctx.fillRect(0,0,W,m.horizon+2);
-  // 星星
-  for(const s of STARS){
+  // 星星（天亮了就退场）
+  if(pal.stars>0.02) for(const s of STARS){
     const y=s.y*m.horizon; if(y>m.horizon*.78) continue;
-    ctx.globalAlpha=.35+.65*Math.abs(Math.sin(G.time*.9+s.ph));
+    ctx.globalAlpha=pal.stars*(.35+.65*Math.abs(Math.sin(G.time*.9+s.ph)));
     ctx.fillStyle="#fff6e0"; ellipse(s.x*W,y,s.r,s.r); ctx.fill();
   }
   ctx.globalAlpha=1;
+  // 太阳（白天升起来，位置随里程走）
+  if(pal.day>0.03){
+    const cyc=((G.distance%3200)+3200)%3200;
+    const t=clamp((cyc-900)/1400,0,1);
+    const sx=W*(0.14+t*0.7), sy=m.horizon*(0.82-Math.sin(t*Math.PI)*0.68), sr=Math.min(40,W*.085+14);
+    ctx.save(); ctx.globalAlpha=clamp(pal.day*1.4,0,1);
+    const sg=ctx.createRadialGradient(sx,sy,sr*.3,sx,sy,sr*3.6);
+    sg.addColorStop(0,"rgba(255,236,170,.95)"); sg.addColorStop(.35,"rgba(255,214,120,.45)"); sg.addColorStop(1,"rgba(255,214,120,0)");
+    ctx.fillStyle=sg; ellipse(sx,sy,sr*3.6,sr*3.6); ctx.fill();
+    ctx.fillStyle="#fff3c4"; ellipse(sx,sy,sr,sr); ctx.fill();
+    ctx.fillStyle="#ffe08a"; ellipse(sx,sy,sr*.86,sr*.86); ctx.fill();
+    ctx.restore();
+  }
+  ctx.save(); ctx.globalAlpha=clamp(pal.stars*1.3,0,1); // 月亮与星星同进退
   // 月亮
   const mx=W*.84, my=H*.105, mr=Math.min(34,W*.075+12);
   const glow=ctx.createRadialGradient(mx,my,mr*.4,mx,my,mr*3.4);
@@ -886,11 +1591,13 @@ function drawSky(m){
   [[-.32,-.18,.17],[.22,.3,.13],[.4,-.34,.1],[-.05,.52,.09]].forEach(([x,y,r])=>{
     ellipse(mx+x*mr,my+y*mr,r*mr,r*mr); ctx.fill();
   });
-  // 云
-  ctx.fillStyle="rgba(38,28,78,.82)";
-  for(let i=0;i<6;i++){
+  ctx.restore();
+  // 云（白天是白云，夜里是深紫云，雨天压得又低又黑）
+  const rain = G.weather==="rain";
+  ctx.fillStyle = rain ? "rgba(30,32,52,.92)" : pal.day>.5 ? "rgba(255,255,255,.92)" : "rgba(38,28,78,.82)";
+  for(let i=0;i<(rain?10:6);i++){
     const cw=(120+hash(i*7)*170), cx=((hash(i*13)*1.3 + G.time*.004*(i%2?1:-1))%1.3)*W - W*.15;
-    const cy=m.horizon*(.14+hash(i*5)*.55);
+    const cy=m.horizon*((rain?.05:.14)+hash(i*5)*(rain?.4:.55));
     [[0,0,.5,.16],[-.3,.05,.34,.12],[.3,.06,.36,.13]].forEach(([ox,oy,rx,ry])=>{
       ellipse(cx+ox*cw, cy+oy*cw, rx*cw, ry*cw*.62); ctx.fill();
     });
@@ -901,7 +1608,7 @@ function drawSky(m){
   ctx.fillStyle=sun; ctx.fillRect(0,m.horizon-Math.min(W*.55,430),W,Math.min(W*.55,430)+4);
   // 远山
   const shift=-curveAt()*22;
-  [["#3a2a66",.16,7,0],["#291d52",.1,11,40]].forEach(([c,hh,n,off])=>{
+  [[pal.mtn1,.16,7,0],[pal.mtn2,.1,11,40]].forEach(([c,hh,n,off])=>{
     ctx.fillStyle=c; ctx.beginPath(); ctx.moveTo(-60,m.horizon+2);
     for(let i=0;i<=n;i++){
       const x=-60+(W+120)*i/n+shift*(hh*6);
@@ -911,16 +1618,16 @@ function drawSky(m){
     ctx.lineTo(W+60,m.horizon+2); ctx.closePath(); ctx.fill();
   });
   // 小城灯火
-  ctx.fillStyle="#1d1544";
+  ctx.fillStyle=pal.city;
   const bw=Math.max(16,W/34);
   for(let i=0;i<40;i++){
     const x=i*bw+shift*1.6-bw, bh=8+hash(i*23)*30*(H/800+.4);
     if(Math.abs(x+bw/2-W/2)<m.roadW0*.09) continue;
     ctx.fillRect(x,m.horizon-bh,bw*.82,bh+2);
-    ctx.fillStyle="rgba(255,205,110,.9)";
+    ctx.fillStyle=pal.day>.5?"rgba(200,230,250,.85)":"rgba(255,205,110,.9)";
     for(let k=0;k<5;k++) if(hash(i*31+k)>.45)
       ctx.fillRect(x+2+hash(i+k*7)*(bw*.82-5), m.horizon-bh+3+hash(i*3+k)*(bh-6), 2.2,2.8);
-    ctx.fillStyle="#1d1544";
+    ctx.fillStyle=pal.city;
   }
 }
 
@@ -948,7 +1655,7 @@ function bandPoly(m,zA,zB,a,b){
 function drawRoad(m){
   // 草地（交替色带给速度感）
   const gg=ctx.createLinearGradient(0,m.horizon,0,H);
-  gg.addColorStop(0,"#1c2b46"); gg.addColorStop(1,"#12241f");
+  gg.addColorStop(0,PAL.grass1); gg.addColorStop(1,PAL.grass2);
   ctx.fillStyle=gg; ctx.fillRect(0,m.horizon,W,H-m.horizon);
   const seg=14, off=G.distance%seg;
   for(let z=-off-seg, i=Math.floor(G.distance/seg)-1; z<VIEW; z+=seg, i++){
@@ -968,6 +1675,13 @@ function drawRoad(m){
   const rg=ctx.createLinearGradient(0,m.horizon,0,H);
   rg.addColorStop(0,"#4a4468"); rg.addColorStop(.45,"#38354f"); rg.addColorStop(1,"#2b2942");
   ctx.fillStyle=rg; roadPath(m,-.5,.5,-6,VIEW+30); ctx.fill();
+  if(G.weather==="rain"){ // 湿路面反光
+    const wg2=ctx.createLinearGradient(0,m.horizon,0,H);
+    wg2.addColorStop(0,"rgba(150,190,230,.34)"); wg2.addColorStop(.5,"rgba(120,160,210,.13)"); wg2.addColorStop(1,"rgba(90,130,190,.2)");
+    ctx.fillStyle=wg2; roadPath(m,-.5,.5,-6,VIEW+30); ctx.fill();
+    ctx.fillStyle="rgba(255,120,90,.13)"; // 尾灯色在水面上的长反光
+    for(let l=0;l<G.lanes;l++){ const c=(l+.5)/G.lanes-.5; roadPath(m,c-.02,c+.02,-6,VIEW); ctx.fill(); }
+  }
   // 车轮压出的深色轨迹
   ctx.fillStyle="rgba(10,9,24,.18)";
   for(let l=0;l<G.lanes;l++){
@@ -1291,6 +2005,388 @@ function drawNitro(x,y,w,z){
   ctx.restore();
 }
 
+
+/* ------ 油罐车 / 锥桶 / 字母与道具 ------ */
+function drawTanker(x,y,w,e){
+  const h=w*1.28;
+  shadow(x,y,w*1.06);
+  wheel(x-w*.45,y,w*.16,h*.2); wheel(x+w*.45,y,w*.16,h*.2);
+  ctx.fillStyle="#39405a"; rr(x-w*.5,y-h*.15,w,h*.12,5); ctx.fill();
+  // 圆罐体
+  const g=ctx.createLinearGradient(x-w/2,0,x+w/2,0);
+  g.addColorStop(0,"#7d8798"); g.addColorStop(.24,"#d8dfea"); g.addColorStop(.48,"#f2f5fa");
+  g.addColorStop(.78,"#aab4c4"); g.addColorStop(1,"#6a7484");
+  ctx.fillStyle=g; ellipse(x,y-h*.56,w*.5,h*.46); ctx.fill();
+  ctx.strokeStyle="rgba(70,80,100,.6)"; ctx.lineWidth=Math.max(1,w*.014);
+  ellipse(x,y-h*.56,w*.5,h*.46); ctx.stroke();
+  [.82,.6].forEach(k=>{ ctx.strokeStyle="rgba(120,132,152,.55)"; ellipse(x,y-h*.56,w*.5*k,h*.46*k); ctx.stroke(); });
+  // 橙色腰线 + 危险品菱形牌
+  ctx.save(); ellipse(x,y-h*.56,w*.5,h*.46); ctx.clip();
+  ctx.fillStyle="#e86a1e"; ctx.fillRect(x-w/2,y-h*.62,w,h*.09);
+  ctx.fillStyle="#2f8fd0"; ctx.fillRect(x-w/2,y-h*.5,w,h*.045);
+  ctx.restore();
+  if(w>40){
+    ctx.save(); ctx.translate(x,y-h*.8); ctx.rotate(Math.PI/4);
+    ctx.fillStyle="#e5322d"; rr(-w*.11,-w*.11,w*.22,w*.22,3); ctx.fill();
+    ctx.strokeStyle="#fff"; ctx.lineWidth=2; rr(-w*.11,-w*.11,w*.22,w*.22,3); ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle="#fff"; // 小火苗
+    ctx.beginPath();
+    ctx.moveTo(x,y-h*.845);
+    ctx.quadraticCurveTo(x+w*.055,y-h*.79,x,y-h*.765);
+    ctx.quadraticCurveTo(x-w*.055,y-h*.79,x,y-h*.845); ctx.fill();
+    ctx.fillStyle="#3a4456"; ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.font="900 "+(w*.13)+"px 'PingFang SC','Microsoft YaHei',sans-serif";
+    ctx.fillText("猫薄荷油",x,y-h*.365);
+    ctx.font="700 "+(w*.068)+"px 'PingFang SC',sans-serif"; ctx.fillStyle="#77829a";
+    ctx.fillText("保持车距 · 氮气撞它 +300",x,y-h*.285);
+  }
+  // 梯子 + 阀门
+  ctx.strokeStyle="#5a6478"; ctx.lineWidth=Math.max(1.4,w*.02); ctx.lineCap="round";
+  [-.4,-.3].forEach(o=>{ ctx.beginPath(); ctx.moveTo(x+o*w,y-h*.12); ctx.lineTo(x+o*w,y-h*.72); ctx.stroke(); });
+  for(let i=0;i<5;i++){ ctx.beginPath(); ctx.moveTo(x-w*.4,y-h*(.2+i*.12)); ctx.lineTo(x-w*.3,y-h*(.2+i*.12)); ctx.stroke(); }
+  tailLight(x-w*.42,y-h*.09,w*.13,h*.055); tailLight(x+w*.42,y-h*.09,w*.13,h*.055);
+  plate(x,y-h*.135,w*.26,"油A·666");
+  [-.4,0,.4].forEach(o=>{ ctx.fillStyle="#ffb15e"; ellipse(x+o*w,y-h*1.02,Math.max(1.6,w*.025),Math.max(1.6,w*.025)); ctx.fill(); });
+}
+function drawCone(x,y,w){
+  const h=w*1.15;
+  ctx.fillStyle="rgba(6,5,18,.35)"; ellipse(x,y,w*.55,w*.14); ctx.fill();
+  ctx.fillStyle="#d95a24";
+  ctx.beginPath(); ctx.moveTo(x-w/2,y); ctx.lineTo(x+w/2,y);
+  ctx.lineTo(x+w*.15,y-h); ctx.quadraticCurveTo(x,y-h-4,x-w*.15,y-h); ctx.closePath(); ctx.fill();
+  ctx.fillStyle="#fff3df";
+  ctx.beginPath();
+  ctx.moveTo(x-w*.38,y-h*.36); ctx.lineTo(x+w*.38,y-h*.36);
+  ctx.lineTo(x+w*.29,y-h*.62); ctx.lineTo(x-w*.29,y-h*.62); ctx.closePath(); ctx.fill();
+  ctx.fillStyle="#a8431a"; rr(x-w*.62,y-3,w*1.24,5,2); ctx.fill();
+}
+function drawLetter(x,y,r,e){
+  const bob=Math.sin(G.time*3.2+e.z*.3)*r*.16; y+=bob;
+  const pulse=.8+.2*Math.sin(G.time*5.4);
+  const g=ctx.createRadialGradient(x,y,2,x,y,r*2.1);
+  g.addColorStop(0,"rgba(255,210,62,"+(.7*pulse)+")"); g.addColorStop(1,"rgba(255,210,62,0)");
+  ctx.fillStyle=g; ellipse(x,y,r*2.1,r*2.1); ctx.fill();
+  ctx.save(); ctx.translate(x,y); ctx.rotate(Math.sin(G.time*2.4+e.z)*.1);
+  const bg=ctx.createLinearGradient(0,-r,0,r);
+  bg.addColorStop(0,"#ff8ab0"); bg.addColorStop(1,"#c44a86");
+  ctx.fillStyle=bg; rr(-r,-r,r*2,r*2,r*.42); ctx.fill();
+  ctx.strokeStyle="rgba(255,255,255,.9)"; ctx.lineWidth=Math.max(1.4,r*.1);
+  rr(-r*.86,-r*.86,r*1.72,r*1.72,r*.34); ctx.stroke();
+  ctx.fillStyle="#fff"; ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.font="900 "+(r*1.34)+"px 'PingFang SC','Microsoft YaHei',sans-serif";
+  ctx.shadowColor="rgba(120,20,70,.6)"; ctx.shadowBlur=4; ctx.shadowOffsetY=2;
+  ctx.fillText(e.ch,0,r*.05);
+  ctx.restore();
+  // 底下光圈，远了也看得见
+  ctx.strokeStyle="rgba(255,138,176,.75)"; ctx.lineWidth=Math.max(1.4,r*.09);
+  ellipse(x,y+r*1.9,r*1.05,r*.3); ctx.stroke();
+}
+function drawItem(x,y,r,e){
+  const bob=Math.sin(G.time*3.6+e.z*.4)*r*.15; y+=bob;
+  const cols={gem:"94,216,232",star:"255,210,62",wrench:"94,234,160"}[e.type];
+  const g=ctx.createRadialGradient(x,y,2,x,y,r*1.9);
+  g.addColorStop(0,"rgba("+cols+",.65)"); g.addColorStop(1,"rgba("+cols+",0)");
+  ctx.fillStyle=g; ellipse(x,y,r*1.9,r*1.9); ctx.fill();
+  ctx.save(); ctx.translate(x,y);
+  if(e.type==="gem"){
+    ctx.rotate(Math.sin(G.time*2.2+e.z)*.14);
+    ctx.fillStyle="#2fb8d8";
+    ctx.beginPath(); ctx.moveTo(0,r); ctx.lineTo(-r*.85,-r*.25); ctx.lineTo(-r*.45,-r*.8);
+    ctx.lineTo(r*.45,-r*.8); ctx.lineTo(r*.85,-r*.25); ctx.closePath(); ctx.fill();
+    ctx.fillStyle="#7ee7f5";
+    ctx.beginPath(); ctx.moveTo(-r*.45,-r*.8); ctx.lineTo(r*.45,-r*.8); ctx.lineTo(r*.62,-r*.25); ctx.lineTo(-r*.62,-r*.25); ctx.closePath(); ctx.fill();
+    ctx.fillStyle="rgba(255,255,255,.85)";
+    ctx.beginPath(); ctx.moveTo(-r*.3,-r*.72); ctx.lineTo(0,-r*.72); ctx.lineTo(-r*.12,-r*.3); ctx.lineTo(-r*.42,-r*.3); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle="rgba(10,90,120,.7)"; ctx.lineWidth=1.2;
+    ctx.beginPath(); ctx.moveTo(-r*.62,-r*.25); ctx.lineTo(0,r); ctx.lineTo(r*.62,-r*.25); ctx.stroke();
+  } else if(e.type==="star"){
+    ctx.rotate(G.time*1.6+e.z);
+    ctx.fillStyle="#ffd23e"; ctx.beginPath();
+    for(let i=0;i<10;i++){
+      const a=-Math.PI/2+i*Math.PI/5, rad=i%2?r*.48:r*1.05;
+      const px=Math.cos(a)*rad, py=Math.sin(a)*rad;
+      i?ctx.lineTo(px,py):ctx.moveTo(px,py);
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.strokeStyle="#d98e06"; ctx.lineWidth=Math.max(1.2,r*.08); ctx.stroke();
+    ctx.fillStyle="#a86e00"; ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.font="900 "+(r*.62)+"px sans-serif"; ctx.fillText("×2",0,r*.04);
+  } else {
+    ctx.rotate(-.6+Math.sin(G.time*2.6+e.z)*.16);
+    ctx.fillStyle="#cfd6ea";
+    rr(-r*.16,-r*.2,r*.32,r*1.15,r*.16); ctx.fill();       // 柄
+    ctx.beginPath(); ctx.arc(0,-r*.55,r*.48,Math.PI*.15,Math.PI*1.55); // 开口扳手头
+    ctx.lineTo(r*.1,-r*.55); ctx.closePath(); ctx.fill();
+    ctx.fillStyle="#8d97b2"; rr(-r*.16,r*.5,r*.32,r*.16,3); ctx.fill();
+    ctx.strokeStyle="rgba(80,92,120,.7)"; ctx.lineWidth=1.2;
+    rr(-r*.16,-r*.2,r*.32,r*1.15,r*.16); ctx.stroke();
+  }
+  ctx.restore();
+}
+function drawCrane(x,y,s,side,m){
+  const h=340*s*(m.laneW0/170+.35), w=h*.72;
+  if(h<26) return;
+  ctx.strokeStyle="#e08a2e"; ctx.lineWidth=Math.max(1.6,5*s); ctx.lineCap="round";
+  // 塔身
+  [-1,1].forEach(o=>{ ctx.beginPath(); ctx.moveTo(x+o*h*.05,y); ctx.lineTo(x+o*h*.05,y-h); ctx.stroke(); });
+  ctx.lineWidth=Math.max(1,2.4*s);
+  for(let i=0;i<7;i++){
+    const y0=y-h*i/7, y1=y-h*(i+1)/7;
+    ctx.beginPath(); ctx.moveTo(x-h*.05,y0); ctx.lineTo(x+h*.05,y1);
+    ctx.moveTo(x+h*.05,y0); ctx.lineTo(x-h*.05,y1); ctx.stroke();
+  }
+  // 吊臂 + 配重 + 吊钩
+  ctx.strokeStyle="#f0a03e"; ctx.lineWidth=Math.max(1.6,4.4*s);
+  ctx.beginPath(); ctx.moveTo(x-side*w*.28,y-h); ctx.lineTo(x+side*w,y-h*1.02); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x,y-h*1.14); ctx.lineTo(x+side*w*.94,y-h*1.02);
+  ctx.moveTo(x,y-h*1.14); ctx.lineTo(x-side*w*.28,y-h); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x,y-h); ctx.lineTo(x,y-h*1.14); ctx.stroke();
+  ctx.fillStyle="#565d7d"; rr(x-side*w*.34-(side>0?0:h*.1),y-h*1.0,h*.1,h*.12,3); ctx.fill();
+  const hx=x+side*w*.72;
+  ctx.strokeStyle="rgba(220,228,245,.85)"; ctx.lineWidth=Math.max(1,1.8*s);
+  ctx.beginPath(); ctx.moveTo(hx,y-h*1.01); ctx.lineTo(hx,y-h*.62); ctx.stroke();
+  ctx.fillStyle="#39405a"; rr(hx-h*.09,y-h*.62,h*.18,h*.07,3); ctx.fill(); // 吊着的钢梁
+  const on=Math.sin(G.time*4)>0;
+  ctx.fillStyle=on?"#ff5a4e":"#7a2a26"; ellipse(x,y-h*1.17,Math.max(2,5*s),Math.max(2,5*s)); ctx.fill();
+}
+
+/* ------ 隧道 ------ */
+function drawTunnel(m, f){
+  ctx.save(); ctx.globalAlpha=f;
+  ctx.fillStyle="#0d0d18"; ctx.fillRect(0,0,W,m.horizon+2);
+  // 远处出口的一点亮光
+  const eg=ctx.createRadialGradient(W/2,m.horizon-6,2,W/2,m.horizon-6,Math.min(W*.3,220));
+  eg.addColorStop(0,"rgba(255,230,180,.75)"); eg.addColorStop(1,"rgba(255,230,180,0)");
+  ctx.fillStyle=eg; ellipse(W/2,m.horizon-6,Math.min(W*.3,220),Math.min(W*.18,130)); ctx.fill();
+  ctx.restore();
+}
+function drawTunnelWalls(m, f){
+  ctx.save(); ctx.globalAlpha=f;
+  const wallH = pr => (m.baseY-m.horizon)*1.15*pr.p + 6;
+  [-1,1].forEach(side=>{
+    // 墙面：路边线往上立起来
+    ctx.fillStyle="#22223a"; ctx.beginPath();
+    const N=20, pts=[];
+    for(let i=0;i<=N;i++){
+      const z=lerp(-6,VIEW+20,Math.pow(i/N,1.6)), pr=project(z,m);
+      pts.push([pr.cx+side*pr.w*.60, pr.y, pr]);
+    }
+    pts.forEach(([x,y],i)=> i?ctx.lineTo(x,y):ctx.moveTo(x,y));
+    [...pts].reverse().forEach(([x,y,pr])=>ctx.lineTo(x, y-wallH(pr)));
+    ctx.closePath(); ctx.fill();
+    // 墙面瓷砖横线 + 反光条
+    [.22,.48,.74].forEach((k,ki)=>{
+      ctx.strokeStyle= ki===0 ? "rgba(255,180,80,.85)" : "rgba(120,130,180,.4)";
+      ctx.lineWidth= ki===0?3:1.6;
+      ctx.beginPath();
+      pts.forEach(([x,y,pr],i)=>{ const yy=y-wallH(pr)*k; i?ctx.lineTo(x,yy):ctx.moveTo(x,yy); });
+      ctx.stroke();
+    });
+    // 墙上壁灯
+    const sp=16, off=G.distance%sp;
+    for(let z=-off;z<VIEW;z+=sp){
+      const pr=project(z,m), x=pr.cx+side*pr.w*.60, y=pr.y-wallH(pr)*.66;
+      const g=ctx.createRadialGradient(x,y,1,x,y,54*pr.p+5);
+      g.addColorStop(0,"rgba(255,226,170,.9)"); g.addColorStop(1,"rgba(255,226,170,0)");
+      ctx.fillStyle=g; ellipse(x,y,54*pr.p+5,54*pr.p+5); ctx.fill();
+      ctx.fillStyle="#ffedb8"; rr(x-9*pr.p-1,y-3*pr.p-1,18*pr.p+2,6*pr.p+2,3); ctx.fill();
+    }
+  });
+  // 拱顶一环一环往后退 + 顶灯
+  const sp=18, off=G.distance%sp;
+  for(let z=VIEW-((VIEW+off)%sp); z>-8; z-=sp){
+    const pr=project(Math.max(z,-6),m);
+    const rx=pr.w*.62, ry=wallH(pr)*1.04;
+    ctx.strokeStyle="rgba(86,92,140,.9)"; ctx.lineWidth=Math.max(1.2,13*pr.p);
+    ctx.beginPath(); ctx.ellipse(pr.cx,pr.y,rx,ry,0,Math.PI,Math.PI*2); ctx.stroke();
+    ctx.strokeStyle="rgba(40,42,72,.9)"; ctx.lineWidth=Math.max(1,4*pr.p);
+    ctx.beginPath(); ctx.ellipse(pr.cx,pr.y,rx*.97,ry*.97,0,Math.PI,Math.PI*2); ctx.stroke();
+    [-.42,0,.42].forEach(o=>{
+      const a=Math.PI*(1.5+o), lx=pr.cx+Math.cos(a)*rx*.95, ly=pr.y+Math.sin(a)*ry*.95;
+      const g=ctx.createRadialGradient(lx,ly,1,lx,ly,40*pr.p+4);
+      g.addColorStop(0,"rgba(255,236,190,.95)"); g.addColorStop(1,"rgba(255,236,190,0)");
+      ctx.fillStyle=g; ellipse(lx,ly,40*pr.p+4,40*pr.p+4); ctx.fill();
+      ctx.fillStyle="#fff3d0"; ellipse(lx,ly,Math.max(1.6,7*pr.p),Math.max(1.2,4*pr.p)); ctx.fill();
+    });
+  }
+  // 顶上绿色指示牌
+  const sp2=90, off2=G.distance%sp2;
+  for(let z=-off2+sp2;z<VIEW;z+=sp2){
+    const pr=project(z,m), w=pr.w*.34, h=w*.3, y=pr.y-wallH(pr)*.86;
+    if(w<16) continue;
+    ctx.fillStyle="#0e4a3a"; rr(pr.cx-w/2,y,w,h,5); ctx.fill();
+    ctx.strokeStyle="rgba(120,255,200,.8)"; ctx.lineWidth=1.4; rr(pr.cx-w/2,y,w,h,5); ctx.stroke();
+    if(w>54){
+      ctx.fillStyle="#a7f3c9"; ctx.textAlign="center"; ctx.textBaseline="middle";
+      ctx.font="900 "+(h*.5)+"px 'PingFang SC',sans-serif";
+      ctx.fillText("金豆隧道 ↓",pr.cx,y+h/2);
+    }
+  }
+  ctx.restore();
+}
+
+/* ------ 警车 ------ */
+function drawPolice(x,y,w,c){
+  const h=w*.9, flash=Math.sin(G.time*13)>0;
+  // 警灯光晕先铺一层
+  [[-1,"255,60,50",flash],[1,"60,120,255",!flash]].forEach(([sd,col,on])=>{
+    if(!on) return;
+    const g=ctx.createRadialGradient(x+sd*w*.17,y-h*1.06,2,x+sd*w*.17,y-h*1.06,w*.85);
+    g.addColorStop(0,"rgba("+col+",.55)"); g.addColorStop(1,"rgba("+col+",0)");
+    ctx.fillStyle=g; ellipse(x+sd*w*.17,y-h*1.06,w*.85,w*.6); ctx.fill();
+  });
+  shadow(x,y,w*1.05);
+  wheel(x-w*.46,y,w*.16,h*.32); wheel(x+w*.46,y,w*.16,h*.32);
+  const g=ctx.createLinearGradient(x-w/2,0,x+w/2,0);
+  g.addColorStop(0,"#c8cdd8"); g.addColorStop(.3,"#f4f6fa"); g.addColorStop(.6,"#e8ecf4"); g.addColorStop(1,"#b4bac8");
+  ctx.fillStyle=g;
+  ctx.beginPath();
+  ctx.moveTo(x-w*.5,y-h*.06);
+  ctx.quadraticCurveTo(x-w*.53,y-h*.44,x-w*.4,y-h*.52);
+  ctx.lineTo(x+w*.4,y-h*.52);
+  ctx.quadraticCurveTo(x+w*.53,y-h*.44,x+w*.5,y-h*.06);
+  ctx.quadraticCurveTo(x,y+h*.02,x-w*.5,y-h*.06); ctx.fill();
+  ctx.fillStyle="#1c2a52"; // 蓝腰线
+  ctx.beginPath();
+  ctx.moveTo(x-w*.5,y-h*.3); ctx.quadraticCurveTo(x,y-h*.36,x+w*.5,y-h*.3);
+  ctx.lineTo(x+w*.5,y-h*.17); ctx.quadraticCurveTo(x,y-h*.11,x-w*.5,y-h*.17);
+  ctx.closePath(); ctx.fill();
+  // 车厢
+  ctx.fillStyle="#dfe4ee";
+  ctx.beginPath();
+  ctx.moveTo(x-w*.4,y-h*.5);
+  ctx.quadraticCurveTo(x-w*.38,y-h*.88,x-w*.26,y-h*.96);
+  ctx.quadraticCurveTo(x,y-h*1.02,x+w*.26,y-h*.96);
+  ctx.quadraticCurveTo(x+w*.38,y-h*.88,x+w*.4,y-h*.5); ctx.closePath(); ctx.fill();
+  const wg=ctx.createLinearGradient(0,y-h*.96,0,y-h*.56);
+  wg.addColorStop(0,"#5a76a8"); wg.addColorStop(1,"#141e38");
+  ctx.fillStyle=wg;
+  ctx.beginPath();
+  ctx.moveTo(x-w*.33,y-h*.57);
+  ctx.quadraticCurveTo(x-w*.31,y-h*.86,x-w*.21,y-h*.9);
+  ctx.quadraticCurveTo(x,y-h*.94,x+w*.21,y-h*.9);
+  ctx.quadraticCurveTo(x+w*.31,y-h*.86,x+w*.33,y-h*.57);
+  ctx.quadraticCurveTo(x,y-h*.51,x-w*.33,y-h*.57); ctx.fill();
+  // 二黑在里面当警猫（奶牛猫黑耳朵白脸）
+  const hx=x, hy=y-h*.74, hr=w*.115;
+  [-1,1].forEach(sd=>{
+    ctx.fillStyle="#1a1a22";
+    ctx.beginPath();
+    ctx.moveTo(hx+sd*hr*.4,hy-hr*.7); ctx.lineTo(hx+sd*hr*1.0,hy-hr*1.6);
+    ctx.lineTo(hx+sd*hr*1.02,hy-hr*.25); ctx.closePath(); ctx.fill();
+  });
+  ctx.fillStyle="#f6f2ea"; ellipse(hx,hy,hr,hr*.92); ctx.fill();
+  ctx.fillStyle="#1a1a22"; ellipse(hx-hr*.55,hy-hr*.45,hr*.5,hr*.42); ctx.fill(); // 奶牛斑
+  ctx.fillStyle="#1c2a52"; // 警帽
+  ctx.beginPath(); ctx.ellipse(hx,hy-hr*.78,hr*.86,hr*.4,0,Math.PI,Math.PI*2); ctx.fill();
+  ctx.fillRect(hx-hr*.95,hy-hr*.82,hr*1.9,hr*.16);
+  ctx.fillStyle="#ffd23e"; ellipse(hx,hy-hr*.92,hr*.18,hr*.18); ctx.fill();
+  ctx.fillStyle="#1a1a22";
+  ellipse(hx-hr*.36,hy-hr*.05,hr*.11,hr*.17); ctx.fill();
+  ellipse(hx+hr*.36,hy-hr*.05,hr*.11,hr*.17); ctx.fill();
+  ctx.strokeStyle="#1a1a22"; ctx.lineWidth=Math.max(1.4,w*.012); ctx.lineCap="round";
+  ctx.beginPath(); ctx.moveTo(hx-hr*.3,hy+hr*.48); ctx.quadraticCurveTo(hx,hy+hr*.36,hx+hr*.3,hy+hr*.48); ctx.stroke();
+  // 警灯
+  ctx.fillStyle="#2a2f42"; rr(x-w*.3,y-h*1.1,w*.6,h*.09,6); ctx.fill();
+  ctx.fillStyle=flash?"#ff4438":"#7a2320"; rr(x-w*.29,y-h*1.13,w*.27,h*.1,6); ctx.fill();
+  ctx.fillStyle=!flash?"#3f7ff5":"#1e3a7a"; rr(x+w*.02,y-h*1.13,w*.27,h*.1,6); ctx.fill();
+  ctx.fillStyle="rgba(255,255,255,.8)";
+  if(flash) rr(x-w*.25,y-h*1.115,w*.1,h*.04,4), ctx.fill();
+  else rr(x+w*.06,y-h*1.115,w*.1,h*.04,4), ctx.fill();
+  // 「警」字 + 车牌 + 尾灯
+  ctx.fillStyle="#1c2a52"; ctx.textAlign="center"; ctx.textBaseline="middle";
+  ctx.font="900 "+(w*.17)+"px 'PingFang SC','Microsoft YaHei',sans-serif";
+  ctx.fillText("警",x-w*.33,y-h*.42); ctx.fillText("察",x+w*.33,y-h*.42);
+  tailLight(x-w*.38,y-h*.4,w*.15,h*.085); tailLight(x+w*.38,y-h*.4,w*.15,h*.085);
+  plate(x,y-h*.29,w*.3,"警·110");
+  ctx.fillStyle="rgba(12,11,26,.6)"; rr(x-w*.47,y-h*.12,w*.94,h*.09,6); ctx.fill();
+}
+
+/* ------ 雷达箭头 / 警车警告车道 ------ */
+function drawLaneGuide(m){
+  if(G.state!=="play") return;
+  const c=G.chase;
+  if(c && (c.phase==="warn"||c.phase==="lunge")){
+    const a=(c.target+.5)/G.lanes-.5, hw=.5/G.lanes*.9;
+    const on=Math.sin(G.time*16)>0;
+    ctx.fillStyle= on ? "rgba(255,60,50,.34)" : "rgba(60,120,255,.3)";
+    roadPath(m,a-hw,a+hw,-6,26); ctx.fill();
+    const pr=project(9,m);
+    ctx.fillStyle="#fff"; ctx.textAlign="center"; ctx.textBaseline="middle";
+    ctx.font="900 "+Math.max(15,m.laneW0*.15)+"px 'PingFang SC',sans-serif";
+    ctx.lineWidth=5; ctx.strokeStyle="rgba(140,10,10,.85)";
+    const txt = G.lane===c.target ? "快换道！" : "警车锁定";
+    ctx.strokeText(txt,laneX(c.target,pr,m),pr.y-14);
+    ctx.fillText(txt,laneX(c.target,pr,m),pr.y-14);
+  }
+  if(!lv("hint")) return;
+  const ahead=safeLaneAhead();
+  if(!ahead || ahead.z>30+lv("hint")*16) return;
+  const dest=ahead.safe.includes(G.lane) ? G.lane
+    : [...ahead.safe].sort((a,b)=>Math.abs(a-G.lane)-Math.abs(b-G.lane))[0];
+  const a=(dest+.5)/G.lanes-.5, hw=.5/G.lanes*.82;
+  ctx.fillStyle="rgba(60,230,160,.15)";
+  roadPath(m,a-hw,a+hw,-4,Math.min(ahead.z+8,70)); ctx.fill();
+  // 一串往前流的绿色箭头
+  for(let i=0;i<4;i++){
+    const z=((G.time*26+i*9)%36)+2;
+    if(z>ahead.z+6) continue;
+    const pr=project(z,m), x=laneX(dest,pr,m), w=pr.w/G.lanes*.42, h=w*.6;
+    ctx.globalAlpha=clamp(1.15-z/40,.25,1);
+    ctx.fillStyle="#3ee6a0";
+    ctx.beginPath();
+    ctx.moveTo(x,pr.y-h); ctx.lineTo(x+w/2,pr.y); ctx.lineTo(x+w*.18,pr.y);
+    ctx.lineTo(x+w*.18,pr.y+h*.5); ctx.lineTo(x-w*.18,pr.y+h*.5);
+    ctx.lineTo(x-w*.18,pr.y); ctx.lineTo(x-w/2,pr.y);
+    ctx.closePath(); ctx.fill();
+  }
+  ctx.globalAlpha=1;
+}
+
+/* ------ 雨 / 雾 ------ */
+function drawRain(m){
+  ctx.strokeStyle="rgba(190,220,255,.55)"; ctx.lineCap="round";
+  const n=130;
+  for(let i=0;i<n;i++){
+    const sp=900+hash(i*3)*600;
+    const y=((hash(i*7)*H*1.3 + G.time*sp) % (H*1.15)) - H*.07;
+    const x=((hash(i*13)*W*1.2 + G.time*160 + y*.14) % (W*1.15)) - W*.07;
+    const len=11+hash(i)*15+G.speed*.25;
+    ctx.lineWidth=hash(i*5)>.7?1.8:1.1;
+    ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(x-len*.18,y+len); ctx.stroke();
+  }
+  // 地面溅起的水花圈
+  ctx.strokeStyle="rgba(190,220,255,.4)"; ctx.lineWidth=1.2;
+  for(let i=0;i<34;i++){
+    const t=(G.time*2.4+hash(i*17))%1;
+    const x=hash(i*23+Math.floor(G.time*2.4+hash(i*17)))*W;
+    const y=m.horizon+ (H-m.horizon)*(.25+hash(i*29)*.75);
+    ctx.globalAlpha=(1-t)*.7;
+    ellipse(x,y,3+t*11,1.2+t*3.4); ctx.stroke();
+  }
+  ctx.globalAlpha=1;
+}
+function drawFog(m){
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,"rgba(196,206,224,.93)");
+  g.addColorStop(clamp(m.horizon/H,0,1),"rgba(190,200,220,.9)");
+  g.addColorStop(.62,"rgba(184,196,218,.52)");
+  g.addColorStop(.85,"rgba(180,192,214,.14)");
+  g.addColorStop(1,"rgba(180,192,214,.05)");
+  ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+  // 飘过的雾团
+  ctx.fillStyle="rgba(220,228,242,.35)";
+  for(let i=0;i<8;i++){
+    const y=m.horizon+(H-m.horizon)*(.06+hash(i*7)*.62);
+    const x=(((hash(i*13)*1.4 + G.time*.022*(i%2?1:-1))%1.4)+1.4)%1.4*W - W*.2;
+    const w=170+hash(i*3)*260;
+    [[0,0,.5,.13],[-.3,.03,.34,.1],[.3,.04,.36,.11]].forEach(([ox,oy,rx,ry])=>{
+      ellipse(x+ox*w,y+oy*w,rx*w,ry*w*.7); ctx.fill();
+    });
+  }
+}
+
 /* ------ Pou 和猫耳小车（主角） ------ */
 function drawPou(x, baseY, w, opts){
   const h=w*.92, t=G.time;
@@ -1490,11 +2586,16 @@ function menuCarY(m){
 /* ---------------- 主渲染 ---------------- */
 function render(){
   const m=metrics();
+  PAL=palette();
+  const tf=tunnelFactor();
   ctx.save();
   if(G.shake>0) ctx.translate(rnd(-1,1)*13*G.shake, rnd(-1,1)*9*G.shake);
   drawSky(m);
+  if(tf>0) drawTunnel(m,tf);
   drawRoad(m);
-  drawHeadlights(m);
+  if(PAL.day<.75 || tf>0) drawHeadlights(m);
+  if(tf>0) drawTunnelWalls(m,tf);
+  drawLaneGuide(m);
 
   // 收集景物 + 实体，按远近排序一起画
   const sprites=[];
@@ -1513,23 +2614,34 @@ function render(){
     });
   });
   addRow(230,95,(i,z)=>sprites.push({k:"sign",z,side:i%2?1:-1,idx:i}));
-  G.entities.forEach(e=>{ if(e.z<VIEW+10) sprites.push({k:"ent",z:e.z,e}); });
+  if(G.event && G.event.type==="construction")
+    addRow(150,40,(i,z)=>sprites.push({k:"crane",z,side:i%2?1:-1}));
+  const visZ = G.weather==="fog" && !tf ? 82 : VIEW+10; // 雾天真的看不远
+  G.entities.forEach(e=>{ if(e.z<visZ) sprites.push({k:"ent",z:e.z,e}); });
   sprites.sort((a,b)=>b.z-a.z);
 
   for(const s of sprites){
+    if(tf>.55 && s.k!=="ent") continue; // 隧道里没有树和路灯
+    if(G.weather==="fog" && s.z>82) continue;
     const pr=project(Math.max(s.z,-6),m);
     if(s.k==="lamp"){
       drawLamp(pr.cx+s.side*(pr.w/2+m.roadW0*.085*pr.p), pr.y, pr.p, s.side, m);
     } else if(s.k==="tree"){
       drawTree(pr.cx+s.side*(pr.w/2+m.roadW0*s.off*.34*pr.p), pr.y, pr.p, s.seed, m);
+    } else if(s.k==="crane"){
+      drawCrane(pr.cx+s.side*(pr.w/2+m.roadW0*.34*pr.p), pr.y, pr.p, s.side, m);
     } else if(s.k==="sign"){
       drawSign(pr.cx+s.side*(pr.w/2+m.roadW0*.3*pr.p), pr.y, pr.p, s.idx, m);
     } else {
-      const e=s.e, x=laneX(e.lane,pr,m), laneW=pr.w/G.lanes;
+      const e=s.e, x=laneX(e.fl==null?e.lane:e.fl,pr,m), laneW=pr.w/G.lanes;
       if(e.type==="coin") drawCoin(x, pr.y-laneW*.42, Math.max(1.6,laneW*.17), e.z);
       else if(e.type==="nitro") drawNitro(x, pr.y-laneW*.16, Math.max(4,laneW*.3), e.z);
+      else if(e.type==="letter") drawLetter(x, pr.y-laneW*.55, Math.max(5,laneW*.2), e);
+      else if(e.type==="gem"||e.type==="star"||e.type==="wrench") drawItem(x, pr.y-laneW*.5, Math.max(5,laneW*.19), e);
+      else if(e.type==="cone") drawCone(x, pr.y, laneW*.2);
       else if(e.type==="car") drawTrafficCar(x, pr.y, laneW*.84, e);
       else if(e.type==="truck") drawTruck(x, pr.y, laneW*.88, e);
+      else if(e.type==="tanker") drawTanker(x, pr.y, laneW*.9, e);
       else if(e.type==="barrier") drawBarrier(x, pr.y, laneW*.92, e);
     }
   }
@@ -1541,11 +2653,32 @@ function render(){
   const py=lerp(m.baseY,my,G.lift);
   // 菜单里车停得越高（越远）就越小，免得压满整条路
   const mp=clamp((my-m.horizon)/(m.baseY-m.horizon),.25,1);
-  const pw=m.laneW0*.92*lerp(1,.62+.42*mp,G.lift);
+  const pw=m.laneW0*.92*lerp(1,.62+.42*mp,G.lift)*(1-lv("small")*0.08);
   let rot=G.tilt;
   if(G.state==="crash"||G.state==="over"||G.state==="video")
     rot = Math.sin(Math.min(G.crashT,1)*Math.PI*.7)*.34*(G.laneF<=(G.lanes-1)/2?1:-1);
+  if(lv("magnet") && G.state==="play"){ // 磁铁力场圈
+    ctx.save();
+    ctx.strokeStyle="rgba(255,210,62,"+(.3+.18*Math.sin(G.time*5))+")";
+    ctx.lineWidth=2; ctx.setLineDash([6,9]); ctx.lineDashOffset=-G.time*30;
+    ellipse(px,py-pw*.32,pw*(.72+lv("magnet")*.14),pw*(.4+lv("magnet")*.07)); ctx.stroke();
+    ctx.restore();
+  }
   drawPou(px,py,pw,{rot});
+  /* 警车在镜头这边追，扑上来时占满车道 */
+  if(G.chase && (G.state==="play"||G.state==="skill"||G.state==="crash")){
+    const c=G.chase;
+    const cy=lerp(H+m.laneW0*.34, m.baseY+m.laneW0*.2, c.depth) + Math.sin(G.time*15)*2;
+    const cw=m.laneW0*(1.02+c.depth*.1);
+    drawPolice(laneX(c.laneF,pr0,m), cy, cw, c);
+  }
+  if(G.weather==="fog" && !tf) drawFog(m);
+  if(G.weather==="rain" && !tf) drawRain(m);
+  if(G.slowmoT>0){ // 慢动作蓝边
+    const sg=ctx.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.max(W,H)*.72);
+    sg.addColorStop(0,"rgba(60,140,255,0)"); sg.addColorStop(1,"rgba(30,90,220,.42)");
+    ctx.fillStyle=sg; ctx.fillRect(0,0,W,H);
+  }
 
   // 氮气速度线
   if(G.nitroT>0 && G.state==="play"){
@@ -1587,7 +2720,7 @@ function loop(now){
   requestAnimationFrame(loop);
   let dt=(now-lastT)/1000; lastT=now;
   dt=Math.min(dt,.05);
-  if(G.state!=="pause" && G.state!=="video") update(dt);
+  if(G.state!=="pause" && G.state!=="video" && G.state!=="skill") update(dt); // 选技能时车流完全停住
   if(AC && engineGain){
     const on = (G.state==="play"||G.state==="ready") ? .028+G.speed*.0006 : 0;
     engineGain.gain.setTargetAtTime(on, AC.currentTime, .12);
@@ -1596,6 +2729,7 @@ function loop(now){
   render();
 }
 requestAnimationFrame(loop);
+renderMissions();
 setChrome();
 
 /* ============================================================
@@ -1703,8 +2837,16 @@ $("vidGiveUp").addEventListener("click", ()=>{ closeVideo(); startGame(); });
 
 /* 调试/验收钩子（不影响正常游玩） */
 window.PouRacer={ G, startGame, doCrash:()=>doCrash("car",W/2,H*.7), revive, openVideo,
+  SKILLS, MISSIONS, ACHIEVEMENTS, pickSkill, fireSlowmo, setWeather, startEvent,
+  addCoins:n=>{ G.coins+=n; DAY.coins+=n; while(G.coins>=G.nextSkillAt){ G.nextSkillAt+=100; G.skillPending++; }
+    updateHUD(true); if(G.skillPending>0&&G.state==="play") openSkillChoice(); },
+  grant:(id,l)=>{ G.skills[id]=Math.min(4,l||1); if(id==="shield") G.shieldCharges+=l||1; renderSkillTray(); updateHUD(true); },
+  choices:()=>skillChoices.map(k=>k.id),
   state:()=>({state:G.state,distance:Math.round(G.distance),score:Math.floor(G.score),
     coins:G.coins,speed:Math.round(G.speed*3.2),lanes:G.lanes,revives:G.revives,
+    skills:{...G.skills}, weather:G.weather, event:G.event&&G.event.type, chase:G.chase&&G.chase.phase,
+    letters:G.letterIdx, shield:G.shieldCharges, phase:G.phaseName, stats:{...G.stats},
+    ach:Object.keys(G.achGot), missions:MISSIONS.map(m=>m.key+":"+Math.floor(DAY[m.key])+"/"+m.target),
     video:curVid+1,watched:+maxWatched.toFixed(1),canContinue}) };
 </script>
 </body>
