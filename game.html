@@ -2401,6 +2401,18 @@ function frame(now){
   draw(t);
 }
 requestAnimationFrame(frame);
+
+/* ---------------- 访客记录 ----------------
+   页面打开时记一条（哪个游戏、设备、从哪来），站长在留言管理空间里看；
+   发不出去就静默算了，绝不耽误玩游戏。 */
+try{
+  fetch('https://game-feedback-52h.pages.dev/visit',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({page:'双猫侠盗半夜偷金币',ua:navigator.userAgent,ref:document.referrer}),
+    keepalive:true
+  }).catch(function(){});
+}catch(e){}
 </script>
 </body>
 </html>
