@@ -341,7 +341,8 @@ try{
 }catch(e){}
 /* ================= 疯狂打飞机 =================
    暹罗猫 Pou 驾驶猫耳飞机，打乌鸦 / 老鼠飞行器，掉金豆。
-   单文件，无外部依赖；复活视频来自 ttbcy.github.io/game-videos/ */
+   单文件，无外部依赖；复活视频优先走 game-feedback-52h.pages.dev/game-videos/，
+   加载失败时自动回退到 ttbcy.github.io/game-videos/ */
 const cv=document.getElementById('cv'), ctx=cv.getContext('2d');
 const $=id=>document.getElementById(id);
 let W=0,H=0,DPR=1;
@@ -1938,8 +1939,12 @@ $('muteBtn').addEventListener('click',function(){
    五个视频洗牌轮换，一轮播完才重新洗，不会连着重样。
    看满 20 秒弹出「继续游戏」；不点就接着播，播完整条自动复活。
    没有播放控件、拖不了进度，20 秒前只能老老实实看（或者放弃复活）。 */
-const VIDEOS=[1,2,3,4,5].map(n=>'https://ttbcy.github.io/game-videos/v'+n+'.mp4');
+/* 主地址走 Cloudflare Pages（国内直连更稳），失败回退旧的 GitHub Pages 地址 */
+const VIDEO_PRIMARY='https://game-feedback-52h.pages.dev/game-videos/v';
+const VIDEO_FALLBACK='https://ttbcy.github.io/game-videos/v';
+const VIDEOS=[1,2,3,4,5];
 let bag=[], lastVideo=null, videoTimer=null, canContinue=false, lastCT=0;
+let currentVideoN=null, usingFallback=false, resumeAt=0;
 let unmuteTried=false, videoWaiting=false, suppressSeek=false, lastSeekPull=0;
 let stallCT=-1, stallSince=0, stallRetries=0;
 const vid=$('reviveVideo');
@@ -1963,6 +1968,18 @@ function nextVideo(){
   }
   lastVideo=bag.shift(); return lastVideo;
 }
+/* 加载当前这条视频：useFallback=false 走主地址，true 走旧地址；
+   at 是切换前看到的进度，元数据下来后跳回去接着播，不用从头看 */
+function loadCurrentVideo(useFallback,at){
+  usingFallback=!!useFallback; resumeAt=at||0;
+  unmuteTried=false; videoWaiting=false;
+  stallCT=-1; stallSince=Date.now(); stallRetries=0;
+  showTapPlay(false);
+  vid.muted=true; vid.defaultMuted=true; vid.volume=1;
+  vid.src=(usingFallback?VIDEO_FALLBACK:VIDEO_PRIMARY)+currentVideoN+'.mp4';
+  vid.load();
+  playVideo();
+}
 function openVideo(){
   state='video'; show(null);
   canContinue=false; lastCT=0;
@@ -1978,9 +1995,8 @@ function openVideo(){
   $('videoOv').classList.add('on');
   vid.removeAttribute('controls');
   /* iPhone Safari：先静音自动播放（最稳），真正播起来后再尝试开声 */
-  vid.muted=true; vid.defaultMuted=true; vid.volume=1;
-  vid.src=nextVideo(); vid.load();
-  playVideo();
+  currentVideoN=nextVideo();
+  loadCurrentVideo(false,0);
   clearInterval(videoTimer);
   videoTimer=setInterval(tickVideo,200);
 }
@@ -1995,7 +2011,11 @@ function tickVideo(){
     if(!stallSince)stallSince=now;
     else if(now-stallSince>=3000){
       if(stallRetries===0){ stallRetries=1; stallSince=now; playVideo(); }
-      else if(stallRetries===1){ stallRetries=2; showTapPlay(true); }
+      else if(stallRetries===1){
+        /* 主地址一直不动（多半是网络到不了）：切旧地址，从看到的进度接着播 */
+        if(!usingFallback)loadCurrentVideo(true,lastCT);
+        else{ stallRetries=2; showTapPlay(true); }
+      }
     }
   }
   const left=Math.max(0,20-t);
@@ -2019,6 +2039,15 @@ function closeVideo(){
   vid.removeAttribute('src'); vid.load();
   $('videoOv').classList.remove('on');
 }
+vid.addEventListener('loadedmetadata',()=>{
+  /* 切到回退地址后跳回切换前的进度（自己触发的 seek，别被防快进拉回去） */
+  if(resumeAt>1&&vid.duration&&isFinite(vid.duration)){
+    suppressSeek=true;
+    setTimeout(()=>{ suppressSeek=false; },800);
+    try{ vid.currentTime=Math.min(resumeAt,Math.max(0,vid.duration-.5)); }catch(e){}
+  }
+  resumeAt=0;
+});
 vid.addEventListener('ended',()=>{ if(state==='video'){closeVideo(); revive()} });
 vid.addEventListener('waiting',()=>{ videoWaiting=true; });
 vid.addEventListener('stalled',()=>{ videoWaiting=true; });
@@ -2055,6 +2084,8 @@ $('tapPlay').addEventListener('click',()=>{
 vid.addEventListener('contextmenu',e=>e.preventDefault());
 vid.addEventListener('error',()=>{
   if(state!=='video'||!vid.getAttribute('src'))return;
+  /* 主地址加载失败：先切旧地址重试，旧地址也失败才给直接复活 */
+  if(!usingFallback){ loadCurrentVideo(true,lastCT); return; }
   clearInterval(videoTimer);
   $('countNum').textContent='!';
   $('countRing').querySelector('span').textContent='视频没加载出来';
