@@ -237,6 +237,17 @@
   @keyframes pulse-glow{50%{box-shadow:0 6px 0 #a96a0d,0 16px 48px rgba(255,196,60,.85),inset 0 1px 0 #fff8e0}}
   .continue-btn:active{transform:scale(.97)}
   .video-tip{font-size:12.5px;color:rgba(255,255,255,.68);text-align:center;margin:0;line-height:1.55}
+  .tap-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;display:none;
+    flex-direction:column;align-items:center;gap:12px;border:0;background:none;padding:18px;color:#fff;
+    font-size:16px;font-weight:800;text-shadow:0 2px 10px rgba(0,0,0,.85)}
+  .tap-play.on{display:flex}
+  .tap-play .tp-ic{width:84px;height:84px;border-radius:50%;display:grid;place-items:center;
+    font-size:32px;padding-left:6px;color:#fff;
+    background:linear-gradient(180deg,#ff8a5c,#f0503c 55%,#d63a2a);
+    border:2px solid rgba(255,255,255,.85);
+    box-shadow:0 14px 40px rgba(240,80,60,.55),inset 0 1px 0 rgba(255,255,255,.5);
+    animation:pulse-glow 1.4s ease-in-out infinite}
+  .tap-play:active .tp-ic{transform:scale(.94)}
   .video-err{position:absolute;inset:0;z-index:5;display:none;place-items:center;padding:24px;background:rgba(5,3,18,.9)}
   .video-err.on{display:grid}
   .video-err .box{text-align:center;max-width:340px}
@@ -584,7 +595,8 @@
 <!-- 视频复活 -->
 <div class="video-layer" id="videoLayer">
   <div class="vprog"><i id="vprogFill"></i></div>
-  <video id="reviveVideo" playsinline webkit-playsinline preload="auto" disablepictureinpicture></video>
+  <video id="reviveVideo" playsinline webkit-playsinline preload="auto" muted disablepictureinpicture></video>
+  <button class="tap-play" id="tapPlayBtn" aria-label="点一下播放视频"><span class="tp-ic">▶</span><span>点一下播放</span></button>
   <div class="video-top">
     <div class="vt">
       <b>看视频复活</b>
@@ -2154,8 +2166,55 @@ function nextVideo(){
   return lastVideo;
 }
 var vid=$("reviveVideo");
-var vState={active:false,unlocked:false,lastTime:0,failed:0,src:null};
+var vState={active:false,unlocked:false,lastTime:0,failed:0,src:null,
+  soundTried:false,correcting:false,watchTimer:null,seenTime:0,seenAt:0,retried:false};
 var RING_LEN=97.4;
+
+/* iPhone Safari 对带声自动播放很严：先静音播起来，playing 后再尝试开声；
+   开声若把视频弄暂停了，就退回静音继续播，点一下画面也能开声。 */
+function playMutedFirst(){
+  vid.muted=true;
+  var p=vid.play();
+  if(p&&p.catch) p.catch(function(){
+    /* 静音都播不了就直接给点按按钮，别让画面干卡着 */
+    if(vState.active&&!vState.unlocked) $("tapPlayBtn").classList.add("on");
+  });
+}
+function resetStallWatch(){
+  vState.seenTime=vid.currentTime||0;
+  vState.seenAt=Date.now();
+  vState.retried=false;
+}
+function startStallWatch(){
+  stopStallWatch();
+  resetStallWatch();
+  vState.watchTimer=setInterval(function(){
+    if(!vState.active||vState.unlocked||vid.ended) return;
+    var t=vid.currentTime||0;
+    if(t>vState.seenTime+0.05){ /* 在正常推进 */
+      vState.seenTime=t; vState.seenAt=Date.now(); vState.retried=false;
+      $("tapPlayBtn").classList.remove("on");
+      return;
+    }
+    if(Date.now()-vState.seenAt<3000) return;
+    if(!vState.retried){
+      /* 连续 3 秒没推进：先自动重试一次播放 */
+      vState.retried=true;
+      vState.seenAt=Date.now();
+      var p=vid.play();
+      if(p&&p.catch) p.catch(function(){
+        vid.muted=true;
+        vid.play().catch(function(){});
+      });
+    }else{
+      /* 重试后还是卡着：亮出点一下播放按钮，用户点按是手势，Safari 肯放行 */
+      $("tapPlayBtn").classList.add("on");
+    }
+  },500);
+}
+function stopStallWatch(){
+  if(vState.watchTimer){ clearInterval(vState.watchTimer); vState.watchTimer=null; }
+}
 
 function renderVideoProgress(){
   var t=vid.currentTime||0;
@@ -2167,6 +2226,7 @@ function renderVideoProgress(){
 function unlockContinue(){
   if(vState.unlocked) return;
   vState.unlocked=true;
+  $("tapPlayBtn").classList.remove("on");
   $("countPill").style.display="none";
   $("continueBtn").classList.add("on");
   $("videoSub").innerHTML="看满 20 秒啦，<b>可以继续游戏了</b>";
@@ -2175,6 +2235,7 @@ function unlockContinue(){
 }
 function openVideo(src){
   vState.active=true; vState.unlocked=false; vState.lastTime=0;
+  vState.soundTried=false; vState.correcting=false;
   vState.src=src||nextVideo();
   state="video";
   show("endOverlay",false);
@@ -2185,23 +2246,22 @@ function openVideo(src){
   $("continueBtn").textContent="继续游戏 · "+reviveGainText();
   $("videoTip").textContent="视频不能快进哦，Pou 在旁边陪你一起看";
   $("videoLayer").classList.add("on");
+  $("tapPlayBtn").classList.remove("on");
   vid.controls=false;
   vid.removeAttribute("controls");
+  vid.muted=true; /* 先静音自动播放，playing 后再尝试开声 */
   vid.src=vState.src;
   vid.load();
   renderVideoProgress();
-  var p=vid.play();
-  if(p&&p.catch) p.catch(function(){
-    /* 浏览器拦了自动播放就静音再播，并给一个点按开声音的机会 */
-    vid.muted=true;
-    vid.play().catch(function(){});
-    $("videoTip").textContent="视频已静音播放，点一下画面就能打开声音";
-  });
+  playMutedFirst();
+  startStallWatch();
 }
 function closeVideo(){
   vState.active=false;
+  stopStallWatch();
+  $("tapPlayBtn").classList.remove("on");
   try{ vid.pause(); vid.removeAttribute("src"); vid.load(); }catch(e){}
-  vid.muted=false;
+  vid.muted=true;
   $("videoLayer").classList.remove("on");
 }
 function revive(auto){
@@ -2219,17 +2279,39 @@ function revive(auto){
   sfxSpecial(); buzz([30,50,30]);
   if(!currentMove()) shuffleBoard();
 }
+vid.addEventListener("playing",function(){
+  if(!vState.active) return;
+  $("tapPlayBtn").classList.remove("on");
+  resetStallWatch();
+  if(vid.muted&&!vState.soundTried){
+    /* 已经播起来了，尝试开声；Safari 若因此暂停，退回静音接着播 */
+    vState.soundTried=true;
+    vid.muted=false;
+    setTimeout(function(){
+      if(vState.active&&vid.paused&&!vid.ended){
+        vid.muted=true;
+        vid.play().catch(function(){});
+        if(!vState.unlocked) $("videoTip").textContent="视频已静音播放，点一下画面就能打开声音";
+      }
+    },350);
+  }
+});
 vid.addEventListener("timeupdate",function(){
   if(!vState.active) return;
-  /* 正常播放时记录进度，快进的跳变不算数 */
-  if(vid.currentTime-vState.lastTime<1.6) vState.lastTime=Math.max(vState.lastTime,vid.currentTime);
+  /* 正常播放（含缓冲后小跳）时记录进度，快进的大跳变不算数 */
+  if(vid.currentTime-vState.lastTime<=3) vState.lastTime=Math.max(vState.lastTime,vid.currentTime);
   renderVideoProgress();
   if(vid.currentTime>=WATCH_NEED) unlockContinue();
 });
 vid.addEventListener("seeking",function(){
-  if(!vState.active) return;
-  if(vid.currentTime>vState.lastTime+.6){
+  if(!vState.active||vState.correcting) return;
+  /* 只拦超过 3 秒的快进；缓冲中（readyState 不够）的小跳是 Safari 自己在找帧，
+     拉回去只会反复 seek 把画面卡死，这种时候不拉回。 */
+  if(vid.readyState<3) return;
+  if(vid.currentTime>vState.lastTime+3){
+    vState.correcting=true;
     vid.currentTime=vState.lastTime;
+    setTimeout(function(){ vState.correcting=false; },600);
     toast("不能快进哦，看满 20 秒就能继续");
   }
 });
@@ -2243,16 +2325,40 @@ vid.addEventListener("error",function(){
   if(vState.failed<2){
     /* 换一条再试，玩家不用动手 */
     var src=nextVideo();
-    vState.src=src; vState.lastTime=0; vState.unlocked=false;
+    vState.src=src; vState.lastTime=0; vState.unlocked=false; vState.soundTried=false;
+    vid.muted=true;
     vid.src=src; vid.load();
-    vid.play().catch(function(){});
+    playMutedFirst();
+    resetStallWatch();
   }else{
     show("videoErr",true);
   }
 });
 vid.addEventListener("click",function(){
-  if(vid.muted){ vid.muted=false; $("videoTip").textContent=vState.unlocked?"点上面按钮立刻"+reviveGainText()+"接着消；不点也没关系，视频播完会自动复活":"视频不能快进哦，Pou 在旁边陪你一起看"; }
-  else if(vid.paused&&vState.active) vid.play().catch(function(){});
+  if(!vState.active) return;
+  if(vid.paused){
+    /* 点按是用户手势，可以带声播 */
+    vid.muted=false;
+    var p=vid.play();
+    if(p&&p.catch) p.catch(function(){ vid.muted=true; vid.play().catch(function(){}); });
+    resetStallWatch();
+  }else if(vid.muted){
+    vid.muted=false;
+    $("videoTip").textContent=vState.unlocked?"点上面按钮立刻"+reviveGainText()+"接着消；不点也没关系，视频播完会自动复活":"视频不能快进哦，Pou 在旁边陪你一起看";
+  }
+});
+$("tapPlayBtn").addEventListener("click",function(){
+  if(!vState.active) return;
+  $("tapPlayBtn").classList.remove("on");
+  vid.muted=false; /* 用户亲手点的，带声播 */
+  var p=vid.play();
+  if(p&&p.catch) p.catch(function(){
+    vid.muted=true;
+    vid.play().catch(function(){
+      if(vState.active&&!vState.unlocked) $("tapPlayBtn").classList.add("on");
+    });
+  });
+  resetStallWatch();
 });
 vid.addEventListener("contextmenu",function(e){e.preventDefault()});
 $("reviveBtn").addEventListener("click",function(){ vState.failed=0; openVideo(); });
