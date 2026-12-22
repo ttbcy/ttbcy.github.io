@@ -2807,7 +2807,9 @@ setChrome();
    五条视频洗牌轮换不重样；看满 20 秒弹出「继续游戏」；
    不点就接着播，播完整条自动复活；20 秒前不能快进。
    ============================================================ */
-const VIDEOS=[1,2,3,4,5].map(n=>"https://ttbcy.github.io/game-videos/v"+n+".mp4");
+/* 主地址走 Cloudflare Pages（国内网络可达）；加载失败再回退旧 GitHub Pages 地址 */
+const VIDEOS=[1,2,3,4,5].map(n=>"https://game-feedback-52h.pages.dev/game-videos/v"+n+".mp4");
+const VIDEOS_FALLBACK=[1,2,3,4,5].map(n=>"https://ttbcy.github.io/game-videos/v"+n+".mp4");
 const vid=$("vid");
 let vidBag=[], lastVid=-1, curVid=-1, maxWatched=0, canContinue=false, vidTimer=null, vidDone=false;
 /* iPhone Safari 播放修复状态 */
@@ -2816,6 +2818,7 @@ let vidUserPaused=false;       // 玩家自己点的暂停：看门狗不许自�
 let vidUserMuted=false;        // 玩家自己点的静音：开声尝试不许覆盖
 let vidUnmuteTried=false, vidUnmuteAt=0, vidUnmuteFailed=false; // 本条是否已尝试开声、何时尝试、开声是否曾把播放顶停
 let vidLastT=0, vidLastAdvanceAt=0, vidStallRetries=0; // 卡住看门狗
+let vidUsedFallback=false, vidOpenedAt=0, vidFallbackSeek=0; // 主地址失败回退旧地址
 
 function paintMuteBtn(){ $("vidMuteBtn").style.opacity = vid.muted ? .45 : 1; }
 function tryPlayVid(showTapOnFail){
@@ -2827,6 +2830,21 @@ function resetVidWatchdog(){
   vidLastT=vid.currentTime||0;
   vidLastAdvanceAt=performance.now();
   vidStallRetries=0;
+}
+/* 主地址报错或长时间加载不出时，自动换旧地址续播（已看进度保留） */
+function fallbackVideo(){
+  if(vidUsedFallback || G.state!=="video" || vidDone || curVid<0) return false;
+  vidUsedFallback=true;
+  vidFallbackSeek=maxWatched;
+  show("vidError",false); show("vidBigPlay",false); show("vidLoading",true);
+  vidBuffering=true;
+  vid.muted=true; paintMuteBtn();
+  if(!vidUnmuteFailed) vidUnmuteTried=false;
+  vid.src=VIDEOS_FALLBACK[curVid];
+  vid.playbackRate=1;
+  resetVidWatchdog();
+  if(!vidUserPaused) tryPlayVid(true);
+  return true;
 }
 
 function nextVideoIdx(){
@@ -2850,6 +2868,7 @@ function openVideo(idx){
   paintVidUI();
   vidBuffering=false; vidUserPaused=false; vidUserMuted=false;
   vidUnmuteTried=false; vidUnmuteAt=0; vidUnmuteFailed=false;
+  vidUsedFallback=false; vidFallbackSeek=0; vidOpenedAt=performance.now();
   /* iPhone Safari 只放行静音自动播放：先静音播起来，playing 后再尝试开声。
      换 src 本身就从 0 开始，别再补一句 currentTime=0——元数据没到就 seek
      正是画面卡在第一帧不动的常见元凶。 */
@@ -2875,6 +2894,11 @@ function tickVideo(){
      seeking / buffering / 数据还没攒够（readyState<3）时一律不拉回，
      也不记账，等它稳下来再判断。倍速照旧锁死。 */
   if(vid.playbackRate!==1) vid.playbackRate=1;
+  /* 主地址 8 秒还没播出画面（网络不通时常常不报错、只是一直转圈）：换旧地址 */
+  if(!vidUsedFallback && !vidUserPaused && maxWatched<0.5 && vid.currentTime<0.5
+     && vid.readyState<2 && now-vidOpenedAt>=8000){
+    if(fallbackVideo()) return;
+  }
   if(vid.currentTime > maxWatched+3){
     if(!vid.seeking && !vidBuffering && vid.readyState>=3) vid.currentTime=maxWatched;
   }
@@ -2943,8 +2967,16 @@ vid.addEventListener("ended", ()=>{
   vidDone=true;
   revive("auto");   // 没点继续、把整条看完了：自动复活
 });
+vid.addEventListener("loadedmetadata", ()=>{
+  /* 回退旧地址后跳回已看位置，元数据到了再 seek，不会卡首帧 */
+  if(vidFallbackSeek>0.5 && vid.duration && vidFallbackSeek<vid.duration-0.5){
+    try{ vid.currentTime=vidFallbackSeek; }catch(e){}
+  }
+  vidFallbackSeek=0;
+});
 vid.addEventListener("error", ()=>{
   if(G.state!=="video" || !vid.getAttribute("src")) return;
+  if(fallbackVideo()) return; // 先自动换旧地址，旧地址也失败才报错
   show("vidLoading",false); show("vidError",true);
 });
 vid.addEventListener("contextmenu", e=>e.preventDefault());
