@@ -2804,16 +2804,16 @@ setChrome();
 
 /* ============================================================
    看视频复活
-   四条视频洗牌轮换不重样；看满 20 秒弹出「继续游戏」；
+   五条视频洗牌轮换不重样；看满 20 秒弹出「继续游戏」；
    不点就接着播，播完整条自动复活；20 秒前不能快进。
    ============================================================ */
-const VIDEOS=[1,2,3,4].map(n=>"https://ttbcy.github.io/game-videos/v"+n+".mp4");
+const VIDEOS=[1,2,3,4,5].map(n=>"https://ttbcy.github.io/game-videos/v"+n+".mp4");
 const vid=$("vid");
 let vidBag=[], lastVid=-1, curVid=-1, maxWatched=0, canContinue=false, vidTimer=null, vidDone=false;
 
 function nextVideoIdx(){
   if(!vidBag.length){
-    vidBag=[0,1,2,3];
+    vidBag=[0,1,2,3,4];
     for(let i=vidBag.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [vidBag[i],vidBag[j]]=[vidBag[j],vidBag[i]]; }
     if(vidBag[0]===lastVid) [vidBag[0],vidBag[1]]=[vidBag[1],vidBag[0]]; // 新一轮也不和上一条撞
   }
