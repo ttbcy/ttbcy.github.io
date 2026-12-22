@@ -578,7 +578,7 @@
   <!-- 看视频复活 -->
   <section id="videoWrap" hidden>
     <div id="vidLoading">视频加载中…</div>
-    <video id="vid" playsinline webkit-playsinline preload="auto" disablepictureinpicture
+    <video id="vid" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture
            controlslist="nodownload nofullscreen noremoteplayback"></video>
     <div id="vidBigPlay" hidden>
       <div class="ring"><svg viewBox="0 0 24 24"><path d="M6 4l14 8-14 8z"/></svg></div>
@@ -2810,6 +2810,24 @@ setChrome();
 const VIDEOS=[1,2,3,4,5].map(n=>"https://ttbcy.github.io/game-videos/v"+n+".mp4");
 const vid=$("vid");
 let vidBag=[], lastVid=-1, curVid=-1, maxWatched=0, canContinue=false, vidTimer=null, vidDone=false;
+/* iPhone Safari 播放修复状态 */
+let vidBuffering=false;        // waiting/stalled 后、playing/canplay 前
+let vidUserPaused=false;       // 玩家自己点的暂停：看门狗不许自作主张恢复
+let vidUserMuted=false;        // 玩家自己点的静音：开声尝试不许覆盖
+let vidUnmuteTried=false, vidUnmuteAt=0, vidUnmuteFailed=false; // 本条是否已尝试开声、何时尝试、开声是否曾把播放顶停
+let vidLastT=0, vidLastAdvanceAt=0, vidStallRetries=0; // 卡住看门狗
+
+function paintMuteBtn(){ $("vidMuteBtn").style.opacity = vid.muted ? .45 : 1; }
+function tryPlayVid(showTapOnFail){
+  const p=vid.play();
+  if(p) p.catch(()=>{ if(showTapOnFail && G.state==="video" && !vidDone) show("vidBigPlay",true); });
+  return p;
+}
+function resetVidWatchdog(){
+  vidLastT=vid.currentTime||0;
+  vidLastAdvanceAt=performance.now();
+  vidStallRetries=0;
+}
 
 function nextVideoIdx(){
   if(!vidBag.length){
@@ -2830,10 +2848,16 @@ function openVideo(idx){
   $("vidCount").classList.remove("done");
   $("vidMsg").textContent="看满 20 秒就会弹出「继续游戏」，中途不能快进哦";
   paintVidUI();
+  vidBuffering=false; vidUserPaused=false; vidUserMuted=false;
+  vidUnmuteTried=false; vidUnmuteAt=0; vidUnmuteFailed=false;
+  /* iPhone Safari 只放行静音自动播放：先静音播起来，playing 后再尝试开声。
+     换 src 本身就从 0 开始，别再补一句 currentTime=0——元数据没到就 seek
+     正是画面卡在第一帧不动的常见元凶。 */
+  vid.muted=true; paintMuteBtn();
   vid.src=VIDEOS[curVid];
-  vid.currentTime=0; vid.playbackRate=1;
-  const p=vid.play();
-  if(p) p.catch(()=>show("vidBigPlay",true)); // 浏览器拦自动播放时让玩家点一下
+  vid.playbackRate=1;
+  resetVidWatchdog();
+  tryPlayVid(true); // 连静音都拦时让玩家点一下
   clearInterval(vidTimer);
   vidTimer=setInterval(tickVideo,200);
 }
@@ -2844,10 +2868,33 @@ function closeVideo(){
 }
 function tickVideo(){
   if(G.state!=="video" || vidDone) return;
-  // 防快进：实际看过的位置之外一律拉回来，倍速也锁死
+  const now=performance.now();
+  /* 防快进：只在真的跳了 3 秒以上才拉回。阈值太小会误伤 iOS 上
+     timeupdate 稀疏/缓冲后 currentTime 一次跳一截的正常播放，
+     拉回又触发 seeking、seeking 又被拉回，画面就冻住了。
+     seeking / buffering / 数据还没攒够（readyState<3）时一律不拉回，
+     也不记账，等它稳下来再判断。倍速照旧锁死。 */
   if(vid.playbackRate!==1) vid.playbackRate=1;
-  if(vid.currentTime > maxWatched+1.6){ vid.currentTime=maxWatched; }
+  if(vid.currentTime > maxWatched+3){
+    if(!vid.seeking && !vidBuffering && vid.readyState>=3) vid.currentTime=maxWatched;
+  }
   else if(vid.currentTime > maxWatched) maxWatched=vid.currentTime;
+  /* 卡住看门狗：currentTime 连续 3 秒不推进（玩家自己暂停的不算）
+     先自动 play 重试一次；再卡满 3 秒还不动，就亮出「点一下继续播放」。 */
+  if(vid.currentTime > vidLastT+0.05){
+    vidLastT=vid.currentTime; vidLastAdvanceAt=now; vidStallRetries=0;
+  } else if(!vidUserPaused && !vid.ended && now-vidLastAdvanceAt>=3000){
+    if(vidStallRetries<1){
+      vidStallRetries++; vidLastAdvanceAt=now; vidLastT=vid.currentTime;
+      if(!vidUserMuted) vid.muted=true; // 静音重试最容易被 Safari 放行，播起来再开声
+      if(!vidUnmuteFailed) vidUnmuteTried=false;
+      paintMuteBtn();
+      tryPlayVid(false);
+    } else {
+      vidLastAdvanceAt=now; vidLastT=vid.currentTime;
+      show("vidLoading",false); show("vidBigPlay",true);
+    }
+  }
   paintVidUI();
   if(!canContinue && maxWatched>=NEED){
     canContinue=true;
@@ -2862,14 +2909,35 @@ function paintVidUI(){
   $("vidCount").innerHTML = canContinue ? "可以继续啦" : "还差 <b>"+left+"</b> 秒";
   $("vidBar").style.width = clamp(maxWatched/NEED*100,0,100)+"%";
 }
-vid.addEventListener("seeking", ()=>{
-  if(vid.currentTime > maxWatched+1.6) vid.currentTime=maxWatched;
-});
+/* seeking 期间绝不拉回（拉回本身又是一次 seek，会互相打架冻住画面）；
+   真快进了等 seek 落定后由 tickVideo 按 >3 秒阈值处理。 */
+vid.addEventListener("waiting", ()=>{ vidBuffering=true; if(G.state==="video"&&!vidDone) show("vidLoading",true); });
+vid.addEventListener("stalled", ()=>{ vidBuffering=true; });
 vid.addEventListener("ratechange", ()=>{ if(vid.playbackRate!==1) vid.playbackRate=1; });
 vid.addEventListener("timeupdate", tickVideo);
-vid.addEventListener("canplay", ()=>show("vidLoading",false));
-vid.addEventListener("playing", ()=>{ show("vidLoading",false); show("vidBigPlay",false); paintPauseIcon(); });
-vid.addEventListener("pause", paintPauseIcon);
+vid.addEventListener("canplay", ()=>{ vidBuffering=false; show("vidLoading",false); });
+vid.addEventListener("playing", ()=>{
+  vidBuffering=false;
+  show("vidLoading",false); show("vidBigPlay",false); paintPauseIcon();
+  vidLastT=vid.currentTime; vidLastAdvanceAt=performance.now();
+  /* 已经播起来了，尝试开声（玩家自己静音过、或开声曾把播放顶停的除外） */
+  if(vid.muted && !vidUserMuted && !vidUnmuteTried && !vidUnmuteFailed){
+    vidUnmuteTried=true; vidUnmuteAt=performance.now();
+    vid.muted=false; paintMuteBtn();
+  }
+});
+vid.addEventListener("pause", ()=>{
+  paintPauseIcon();
+  /* 刚开声就被顶停（Safari 不认这次开声）：立刻退回静音接着播，
+     本条不再自动开声，画面动起来比有声音重要。 */
+  if(G.state==="video" && !vidDone && !vidUserPaused && !vid.ended
+     && vidUnmuteTried && !vid.muted && performance.now()-vidUnmuteAt<1200){
+    vidUnmuteFailed=true;
+    vid.muted=true; paintMuteBtn();
+    resetVidWatchdog();
+    tryPlayVid(true);
+  }
+});
 vid.addEventListener("ended", ()=>{
   if(G.state!=="video" || vidDone) return;
   vidDone=true;
@@ -2886,14 +2954,24 @@ function paintPauseIcon(){
     : '<rect x="6" y="5" width="4.4" height="14" rx="1.4"/><rect x="13.6" y="5" width="4.4" height="14" rx="1.4"/>';
 }
 function toggleVid(){
-  if(vid.paused){ const p=vid.play(); if(p) p.catch(()=>{}); show("vidBigPlay",false); }
-  else vid.pause();
+  if(vid.paused){
+    /* 这一下是玩家亲手点的，手势在场：可以直接带声音播，
+       之前自动开声失败的标记也一并清掉。 */
+    vidUserPaused=false; vidUnmuteFailed=false; vidUnmuteTried=true; vidUnmuteAt=performance.now();
+    vid.muted=vidUserMuted; paintMuteBtn();
+    resetVidWatchdog();
+    show("vidBigPlay",false);
+    tryPlayVid(true);
+  } else {
+    vidUserPaused=true;
+    vid.pause();
+  }
 }
 $("vidPauseBtn").addEventListener("click", toggleVid);
 $("vidBigPlay").addEventListener("click", toggleVid);
 vid.addEventListener("click", toggleVid);
-$("vidMuteBtn").addEventListener("click", e=>{
-  vid.muted=!vid.muted; e.currentTarget.style.opacity=vid.muted?.45:1;
+$("vidMuteBtn").addEventListener("click", ()=>{
+  vid.muted=!vid.muted; vidUserMuted=vid.muted; paintMuteBtn();
 });
 $("continueBtn").addEventListener("click", ()=>{
   if(!canContinue || vidDone) return;
