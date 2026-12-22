@@ -1925,10 +1925,10 @@ $('muteBtn').addEventListener('click',function(){
 });
 
 /* ================= 看视频复活 =================
-   四个视频洗牌轮换，一轮播完才重新洗，不会连着重样。
+   五个视频洗牌轮换，一轮播完才重新洗，不会连着重样。
    看满 20 秒弹出「继续游戏」；不点就接着播，播完整条自动复活。
    没有播放控件、拖不了进度，20 秒前只能老老实实看（或者放弃复活）。 */
-const VIDEOS=[1,2,3,4].map(n=>'https://ttbcy.github.io/game-videos/v'+n+'.mp4');
+const VIDEOS=[1,2,3,4,5].map(n=>'https://ttbcy.github.io/game-videos/v'+n+'.mp4');
 let bag=[], lastVideo=null, videoTimer=null, canContinue=false, lastCT=0;
 const vid=$('reviveVideo');
 function nextVideo(){
