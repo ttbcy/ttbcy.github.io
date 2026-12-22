@@ -140,6 +140,15 @@ h1 .gold{color:var(--gold)}
 #countRing b{font-size:19px;line-height:1;font-variant-numeric:tabular-nums}
 #countRing span{font-size:9px;color:#ffd98a;letter-spacing:1px}
 #countRing.done{border-color:#5ee8a0;color:#5ee8a0}
+#tapPlay{position:absolute;inset:0;z-index:3;display:none;flex-direction:column;gap:12px;
+  align-items:center;justify-content:center;background:rgba(0,0,0,.45);border:0;cursor:pointer;
+  font-family:inherit;color:#fff;font-size:17px;font-weight:800;letter-spacing:2px}
+#tapPlay.show{display:flex}
+#tapPlay .tp{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:34px;padding-left:6px;color:#3a2400;
+  background:linear-gradient(180deg,#ffe49a,#ffd35c 45%,#f0a92e);
+  box-shadow:0 6px 0 #b96f08,0 14px 34px rgba(0,0,0,.6)}
+#tapPlay:active .tp{transform:scale(.94)}
 #videoBar{height:5px;background:rgba(255,255,255,.14)}
 #videoBar b{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold2),var(--gold))}
 #videoFoot{padding:14px 18px calc(max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)) + 16px);
@@ -308,6 +317,7 @@ h1 .gold{color:var(--gold)}
       <video id="reviveVideo" playsinline webkit-playsinline preload="auto" disablepictureinpicture></video>
       <div id="videoTag">看视频复活 · Pou 在等你</div>
       <div id="countRing"><b id="countNum">20</b><span>秒后可继续</span></div>
+      <button type="button" id="tapPlay"><span class="tp">▶</span>点一下播放</button>
     </div>
     <div id="videoBar"><b></b></div>
     <div id="videoFoot">
@@ -1930,7 +1940,21 @@ $('muteBtn').addEventListener('click',function(){
    没有播放控件、拖不了进度，20 秒前只能老老实实看（或者放弃复活）。 */
 const VIDEOS=[1,2,3,4,5].map(n=>'https://ttbcy.github.io/game-videos/v'+n+'.mp4');
 let bag=[], lastVideo=null, videoTimer=null, canContinue=false, lastCT=0;
+let unmuteTried=false, videoWaiting=false, suppressSeek=false, lastSeekPull=0;
+let stallCT=-1, stallSince=0, stallRetries=0;
 const vid=$('reviveVideo');
+function showTapPlay(show){ $('tapPlay').classList.toggle('show',!!show); }
+/* 播放尝试：带声播不动就退回静音播，静音也播不动就亮出「点一下播放」 */
+function playVideo(){
+  const p=vid.play();
+  if(p&&p.catch)p.catch(()=>{
+    if(state!=='video')return;
+    if(!vid.muted){ vid.muted=true;
+      const p2=vid.play();
+      if(p2&&p2.catch)p2.catch(()=>{ if(state==='video')showTapPlay(true); });
+    }else showTapPlay(true);
+  });
+}
 function nextVideo(){
   if(!bag.length){
     bag=VIDEOS.slice();
@@ -1942,6 +1966,9 @@ function nextVideo(){
 function openVideo(){
   state='video'; show(null);
   canContinue=false; lastCT=0;
+  unmuteTried=false; videoWaiting=false; suppressSeek=false; lastSeekPull=0;
+  stallCT=-1; stallSince=0; stallRetries=0;
+  showTapPlay(false);
   $('continueBtn').classList.remove('show');
   $('countRing').classList.remove('done');
   $('countNum').textContent='20';
@@ -1950,15 +1977,27 @@ function openVideo(){
   $('videoHint').innerHTML='看满 <b>20 秒</b>就会弹出「继续游戏」，点了 Pou 立刻复活（还是一条命，带短暂无敌）；<br>不点也没关系，整条视频播完会自动复活。';
   $('videoOv').classList.add('on');
   vid.removeAttribute('controls');
+  /* iPhone Safari：先静音自动播放（最稳），真正播起来后再尝试开声 */
+  vid.muted=true; vid.defaultMuted=true; vid.volume=1;
   vid.src=nextVideo(); vid.load();
-  const p=vid.play();
-  if(p&&p.catch)p.catch(()=>{ vid.muted=true; vid.play().catch(()=>{}) });
+  playVideo();
   clearInterval(videoTimer);
   videoTimer=setInterval(tickVideo,200);
 }
 function tickVideo(){
   const t=vid.currentTime||0;
   if(t>lastCT)lastCT=t;
+  /* 卡住看门狗：currentTime 连续 3 秒不推进就自动 play 重试，
+     再过 3 秒还不动，亮出「点一下播放」让用户亲手点（手势最管用） */
+  const now=Date.now();
+  if(t>stallCT+0.05){ stallCT=t; stallSince=now; stallRetries=0; showTapPlay(false); }
+  else if(state==='video'&&!vid.ended){
+    if(!stallSince)stallSince=now;
+    else if(now-stallSince>=3000){
+      if(stallRetries===0){ stallRetries=1; stallSince=now; playVideo(); }
+      else if(stallRetries===1){ stallRetries=2; showTapPlay(true); }
+    }
+  }
   const left=Math.max(0,20-t);
   $('videoBar').querySelector('b').style.width=
     (vid.duration&&isFinite(vid.duration)? t/vid.duration*100 : Math.min(100,t/20*100))+'%';
@@ -1975,13 +2014,43 @@ function tickVideo(){
 }
 function closeVideo(){
   clearInterval(videoTimer); videoTimer=null;
+  showTapPlay(false); videoWaiting=false;
   try{vid.pause()}catch(e){}
   vid.removeAttribute('src'); vid.load();
   $('videoOv').classList.remove('on');
 }
 vid.addEventListener('ended',()=>{ if(state==='video'){closeVideo(); revive()} });
+vid.addEventListener('waiting',()=>{ videoWaiting=true; });
+vid.addEventListener('stalled',()=>{ videoWaiting=true; });
+vid.addEventListener('canplay',()=>{ videoWaiting=false; });
+vid.addEventListener('playing',()=>{
+  videoWaiting=false; showTapPlay(false);
+  stallSince=Date.now(); stallRetries=0;
+  /* 静音播起来了，尝试开声；要是开声把播放顶停了，立刻退回静音接着播，别卡住 */
+  if(state==='video'&&!unmuteTried){
+    unmuteTried=true; vid.muted=false;
+    setTimeout(()=>{
+      if(state==='video'&&vid.paused&&!vid.ended){ vid.muted=true; playVideo(); }
+    },450);
+  }
+});
 vid.addEventListener('seeking',()=>{                    // 不许快进偷跑
-  if(Math.abs(vid.currentTime-lastCT)>1.2)vid.currentTime=lastCT;
+  if(state!=='video')return;
+  if(suppressSeek){ suppressSeek=false; return; }       // 自己拉回触发的，别再拉
+  if(videoWaiting||vid.readyState<3)return;             // 缓冲中不拉回，免得 seek 循环卡死
+  const now=Date.now();
+  if(vid.currentTime-lastCT>3&&now-lastSeekPull>1000){  // 往前跳超过 3 秒才拉回
+    lastSeekPull=now; suppressSeek=true;
+    setTimeout(()=>{ suppressSeek=false; },800);
+    vid.currentTime=lastCT;
+  }
+});
+$('tapPlay').addEventListener('click',()=>{
+  showTapPlay(false);
+  stallCT=vid.currentTime||0; stallSince=Date.now(); stallRetries=0;
+  if(vid.readyState===0)vid.load();                     // 一点数据都没下来就重新拉流
+  vid.muted=false;                                      // 亲手点的是真手势，带声播
+  playVideo();
 });
 vid.addEventListener('contextmenu',e=>e.preventDefault());
 vid.addEventListener('error',()=>{
