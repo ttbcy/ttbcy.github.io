@@ -1986,7 +1986,15 @@ document.addEventListener('visibilitychange',function(){
 /* ---------------- 看视频复活 ----------------
    五个视频洗牌轮换:一轮五个全播完才重新洗牌,换轮时也不和上一条撞上。
    看满 20 秒弹出继续游戏;不点就接着播,播完自动复活。次数不限。 */
+/* 主地址走 Cloudflare pages.dev:github.io 在国内网络下经常加载不出来。
+   主地址加载失败时自动 fallback 到旧的 github 地址再试一次,见 tryVideoFallback */
 var VIDEOS=[
+ 'https://game-feedback-52h.pages.dev/game-videos/v1.mp4',
+ 'https://game-feedback-52h.pages.dev/game-videos/v2.mp4',
+ 'https://game-feedback-52h.pages.dev/game-videos/v3.mp4',
+ 'https://game-feedback-52h.pages.dev/game-videos/v4.mp4',
+ 'https://game-feedback-52h.pages.dev/game-videos/v5.mp4'];
+var VIDEOS_FALLBACK=[
  'https://ttbcy.github.io/game-videos/v1.mp4',
  'https://ttbcy.github.io/game-videos/v2.mp4',
  'https://ttbcy.github.io/game-videos/v3.mp4',
@@ -1997,7 +2005,7 @@ var videoBag=[],lastVideo=-1,currentVideo=-1,videoMuted=false;
 var videoTimer=null,videoLoadTimer=null,videoReady=false,videoFailed=false,videoMsgMode='error';
 /* 播放状态:倒计时按实际播过的秒数累计,不看 currentTime 的绝对位置 */
 var lastVideoTime=0,watchedSec=0,lastTickWall=0;
-var videoStarted=false,videoBuffering=false,videoSoundTried=false;
+var videoStarted=false,videoBuffering=false,videoSoundTried=false,videoFallbackTried=false;
 var lastProgressTime=0,lastProgressWall=0,videoStallRetried=false,seekCooldownUntil=0;
 function updateVideoMuteBtn(){
   var v=$('reviveVideo'),b=$('videoMute');
@@ -2044,9 +2052,32 @@ function stopVideo(){
   $('videoMsg').classList.remove('show');
   $('videoLoading').classList.remove('show');
 }
+/* 主地址(pages.dev)加载失败:同一条视频换旧的 github 地址再试一次,只试一次。
+   已看过的秒数保留;返回 true 表示已切到备用地址,调用方不用再报错 */
+function tryVideoFallback(){
+  if(videoFallbackTried||mode!=='video'||videoFailed||currentVideo<0)return false;
+  videoFallbackTried=true;
+  var v=$('reviveVideo');
+  $('videoLoading').classList.add('show');
+  videoStarted=false;videoBuffering=false;videoSoundTried=false;
+  lastVideoTime=0;lastProgressTime=0;
+  lastProgressWall=performance.now();lastTickWall=performance.now();
+  v.muted=true;v.defaultMuted=true;updateVideoMuteBtn();
+  v.src=VIDEOS_FALLBACK[currentVideo];v.load();
+  var pr=v.play();
+  if(pr&&pr.catch)pr.catch(function(){
+    if(mode!=='video'||videoFailed)return;
+    if(v.error)videoError();else showVideoTap();
+  });
+  clearTimeout(videoLoadTimer);
+  videoLoadTimer=setTimeout(function(){
+    if(mode==='video'&&v.readyState<2)videoError();
+  },18000);
+  return true;
+}
 function startReviveVideo(){
   var idx=nextVideo();
-  videoFailed=false;videoReady=false;
+  videoFailed=false;videoReady=false;videoFallbackTried=false;
   lastVideoTime=0;watchedSec=0;lastTickWall=performance.now();
   videoStarted=false;videoBuffering=false;videoSoundTried=false;
   lastProgressTime=0;lastProgressWall=performance.now();
@@ -2065,11 +2096,15 @@ function startReviveVideo(){
   v.muted=true;v.defaultMuted=true;updateVideoMuteBtn();
   v.src=VIDEOS[idx];v.load();
   var pr=v.play();
-  if(pr&&pr.catch)pr.catch(function(){if(mode==='video'&&!videoFailed)showVideoTap()});
+  if(pr&&pr.catch)pr.catch(function(){
+    if(mode!=='video'||videoFailed)return;
+    if(v.error&&tryVideoFallback())return;
+    showVideoTap();
+  });
   clearInterval(videoTimer);clearTimeout(videoLoadTimer);
   videoTimer=setInterval(tickVideo,200);
   videoLoadTimer=setTimeout(function(){
-    if(mode==='video'&&v.readyState<2)videoError();
+    if(mode==='video'&&v.readyState<2&&!tryVideoFallback())videoError();
   },18000);
 }
 function tickVideo(){
@@ -2190,7 +2225,7 @@ $('videoRetryBtn').addEventListener('click',function(){
     if(pr&&pr.catch)pr.catch(function(){
       v.muted=true;updateVideoMuteBtn();
       var pr2=v.play();
-      if(pr2&&pr2.catch)pr2.catch(function(){videoError()});
+      if(pr2&&pr2.catch)pr2.catch(function(){if(!tryVideoFallback())videoError()});
     });
   }else startReviveVideo();
 });
@@ -2211,7 +2246,8 @@ $('switchCatBtn').addEventListener('click',function(){reset();setMode('start')})
 (function(){
   var v=$('reviveVideo');
   v.addEventListener('ended',function(){if(mode==='video'&&!videoFailed)reviveCat()});
-  v.addEventListener('error',function(){if(mode==='video'&&v.getAttribute('src'))videoError()});
+  v.addEventListener('error',function(){
+    if(mode==='video'&&v.getAttribute('src')&&!tryVideoFallback())videoError()});
   v.addEventListener('waiting',function(){videoBuffering=true;
     if(mode==='video')$('videoLoading').classList.add('show')});
   v.addEventListener('stalled',function(){videoBuffering=true});
