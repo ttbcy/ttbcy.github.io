@@ -1975,24 +1975,25 @@ document.addEventListener('visibilitychange',function(){
 
 
 /* ---------------- 看视频复活 ----------------
-   四个视频洗牌轮换:一轮四个全播完才重新洗牌,换轮时也不和上一条撞上。
+   五个视频洗牌轮换:一轮五个全播完才重新洗牌,换轮时也不和上一条撞上。
    看满 20 秒弹出继续游戏;不点就接着播,播完自动复活。次数不限。 */
 var VIDEOS=[
  'https://ttbcy.github.io/game-videos/v1.mp4',
  'https://ttbcy.github.io/game-videos/v2.mp4',
  'https://ttbcy.github.io/game-videos/v3.mp4',
- 'https://ttbcy.github.io/game-videos/v4.mp4'];
+ 'https://ttbcy.github.io/game-videos/v4.mp4',
+ 'https://ttbcy.github.io/game-videos/v5.mp4'];
 var REVIVE_AT=20;
 var videoBag=[],lastVideo=-1,currentVideo=-1,videoMuted=false;
 var videoTimer=null,videoLoadTimer=null,videoReady=false,videoFailed=false,videoMsgMode='error';
 var lastVideoTime=0;
 function nextVideo(){
   if(!videoBag.length){
-    videoBag=[0,1,2,3];
+    videoBag=[0,1,2,3,4];
     for(var i=videoBag.length-1;i>0;i--){
       var j=Math.floor(Math.random()*(i+1)),t=videoBag[i];videoBag[i]=videoBag[j];videoBag[j]=t;
     }
-    if(videoBag[0]===lastVideo){var t2=videoBag[0];videoBag[0]=videoBag[3];videoBag[3]=t2}
+    if(videoBag[0]===lastVideo){var t2=videoBag[0];videoBag[0]=videoBag[4];videoBag[4]=t2}
   }
   currentVideo=videoBag.shift();lastVideo=currentVideo;return currentVideo;
 }
