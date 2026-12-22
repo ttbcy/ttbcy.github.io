@@ -524,7 +524,7 @@ a.backOver{display:inline-flex;align-items:center;justify-content:center;text-de
   </div>
 
   <div class="overlay hide" id="videoScreen">
-    <video id="reviveVideo" playsinline webkit-playsinline preload="auto" disablepictureinpicture
+    <video id="reviveVideo" muted playsinline webkit-playsinline preload="auto" disablepictureinpicture
       controlslist="nodownload nofullscreen noremoteplayback"></video>
     <div id="videoBar"><div id="videoBarFill"></div></div>
     <div id="videoLoading"><span>视频加载中…</span></div>
@@ -1969,8 +1969,17 @@ $('muteBtn').addEventListener('click',function(){SETTINGS.sound=!SETTINGS.sound;
 document.addEventListener('visibilitychange',function(){
   if(document.hidden&&mode==='play')setMode('pause');
   if(!document.hidden&&mode==='video'&&!videoFailed){
+    /* 回到前台:看门狗时钟重新起算,别把切后台的时间算成卡住 */
+    lastProgressWall=performance.now();lastTickWall=performance.now();
     var v=$('reviveVideo');
-    if(v.paused&&!v.ended&&v.getAttribute('src')){var pr=v.play();if(pr&&pr.catch)pr.catch(function(){})}
+    if(v.paused&&!v.ended&&v.getAttribute('src')&&!$('videoMsg').classList.contains('show')){
+      var pr=v.play();
+      if(pr&&pr.catch)pr.catch(function(){
+        /* 带声音播被拦就先静音播,声音按钮点一下再开 */
+        v.muted=true;updateVideoMuteBtn();
+        var pr2=v.play();if(pr2&&pr2.catch)pr2.catch(function(){showVideoTap()});
+      });
+    }
   }});
 
 
@@ -1986,7 +1995,34 @@ var VIDEOS=[
 var REVIVE_AT=20;
 var videoBag=[],lastVideo=-1,currentVideo=-1,videoMuted=false;
 var videoTimer=null,videoLoadTimer=null,videoReady=false,videoFailed=false,videoMsgMode='error';
-var lastVideoTime=0;
+/* 播放状态:倒计时按实际播过的秒数累计,不看 currentTime 的绝对位置 */
+var lastVideoTime=0,watchedSec=0,lastTickWall=0;
+var videoStarted=false,videoBuffering=false,videoSoundTried=false;
+var lastProgressTime=0,lastProgressWall=0,videoStallRetried=false,seekCooldownUntil=0;
+function updateVideoMuteBtn(){
+  var v=$('reviveVideo'),b=$('videoMute');
+  b.textContent=v.muted?'✕':'♪';
+  b.style.opacity=v.muted?.55:1;
+  b.setAttribute('aria-label',v.muted?'打开视频声音':'关闭视频声音');
+}
+/* 静音自动播起来之后,再试着恢复声音;iOS 若因此暂停,就退回静音接着播,
+   声音留给用户点右上角按钮开(那一下是真手势,一定能开) */
+function tryRestoreVideoSound(){
+  if(videoSoundTried)return;videoSoundTried=true;
+  var v=$('reviveVideo');
+  if(videoMuted||!v.muted){updateVideoMuteBtn();return}
+  try{v.muted=false}catch(e){}
+  updateVideoMuteBtn();
+  setTimeout(function(){
+    if(mode!=='video'||videoFailed||v.ended)return;
+    if(v.paused){
+      v.muted=true;updateVideoMuteBtn();
+      if(!videoReady)$('videoHint').innerHTML='视频先静音播放，点右上角 ♪ 开声音<br>看满 20 秒，这里会弹出继续游戏';
+      var pr=v.play();
+      if(pr&&pr.catch)pr.catch(function(){showVideoTap()});
+    }
+  },400);
+}
 function nextVideo(){
   if(!videoBag.length){
     videoBag=[0,1,2,3,4];
@@ -2000,6 +2036,7 @@ function nextVideo(){
 function stopVideo(){
   clearInterval(videoTimer);clearTimeout(videoLoadTimer);
   videoTimer=null;videoLoadTimer=null;
+  videoStarted=false;videoBuffering=false;videoStallRetried=false;
   var v=$('reviveVideo');
   try{v.pause()}catch(e){}
   v.removeAttribute('src');try{v.load()}catch(e){}
@@ -2009,7 +2046,11 @@ function stopVideo(){
 }
 function startReviveVideo(){
   var idx=nextVideo();
-  videoFailed=false;videoReady=false;lastVideoTime=0;
+  videoFailed=false;videoReady=false;
+  lastVideoTime=0;watchedSec=0;lastTickWall=performance.now();
+  videoStarted=false;videoBuffering=false;videoSoundTried=false;
+  lastProgressTime=0;lastProgressWall=performance.now();
+  videoStallRetried=false;seekCooldownUntil=0;
   setMode('video');
   $('videoMsg').classList.remove('show');
   $('continueBtn').classList.remove('show');
@@ -2019,7 +2060,10 @@ function startReviveVideo(){
   var bar=$('videoBarFill');bar.classList.remove('ready');bar.style.width='0%';
   $('videoHint').innerHTML='看满 20 秒，这里会弹出继续游戏<br>不点也没关系，看完整个视频自动复活';
   var v=$('reviveVideo');
-  v.muted=videoMuted;v.src=VIDEOS[idx];v.load();
+  /* 先静音自动播:iOS Safari 对静音自动播放行最稳,带声音起播容易被拦到画面冻住。
+     播起来(playing)后再试着恢复声音,见 tryRestoreVideoSound */
+  v.muted=true;v.defaultMuted=true;updateVideoMuteBtn();
+  v.src=VIDEOS[idx];v.load();
   var pr=v.play();
   if(pr&&pr.catch)pr.catch(function(){if(mode==='video'&&!videoFailed)showVideoTap()});
   clearInterval(videoTimer);clearTimeout(videoLoadTimer);
@@ -2030,13 +2074,43 @@ function startReviveVideo(){
 }
 function tickVideo(){
   if(mode!=='video'||videoFailed)return;
-  var v=$('reviveVideo'),t=v.currentTime||0;
-  /* 不许快进:播放时间跳跃超过正常推进就拉回来(也没有进度条可拖) */
-  if(t>lastVideoTime+1.6){try{v.currentTime=lastVideoTime}catch(e){}t=lastVideoTime}
-  else lastVideoTime=Math.max(lastVideoTime,t);
+  var v=$('reviveVideo'),t=v.currentTime||0,now=performance.now();
+  var wallDt=Math.max(0,(now-lastTickWall)/1000);lastTickWall=now;
+  /* 弹层(点一下播放/出错)盖着时不计时、不触发看门狗,时钟同步好等用户点 */
+  if($('videoMsg').classList.contains('show')||document.hidden){
+    lastVideoTime=t;lastProgressTime=t;lastProgressWall=now;return;
+  }
+  var dt=t-lastVideoTime;
+  /* 不许快进:只有跳跃比真实流逝的时间还多出 3 秒以上才拉回一次;
+     seeking/缓冲中绝不拉回,拉回后冷却 2.5 秒——反复 seek 正是画面冻住的元凶 */
+  if(dt>wallDt+3&&!v.seeking&&!videoBuffering&&v.readyState>=3&&now>seekCooldownUntil){
+    try{v.currentTime=lastVideoTime}catch(e){}
+    seekCooldownUntil=now+2500;
+    lastProgressTime=lastVideoTime;lastProgressWall=now;
+    return;
+  }
+  /* 倒计时按实际播放推进:只累计真实播过的秒数,快进跳过去的不算,倒退不扣 */
+  if(dt>0)watchedSec+=Math.min(dt,wallDt+0.5);
+  lastVideoTime=t;
+  /* 卡住看门狗:播起来之后 currentTime 连续 3 秒不推进,先自动 play() 重试一次,
+     再卡 3 秒就弹出「点一下播放」让用户亲手点(真手势最能解 iOS 的冻) */
+  if(videoStarted&&!v.ended){
+    if(t>lastProgressTime+0.05){
+      lastProgressTime=t;lastProgressWall=now;videoStallRetried=false;
+    }else if(now-lastProgressWall>=3000){
+      if(!videoStallRetried){
+        videoStallRetried=true;lastProgressWall=now;
+        var pr=v.play();
+        if(pr&&pr.catch)pr.catch(function(){
+          if(mode==='video'&&!videoFailed)showVideoTap()});
+      }else{
+        showVideoTap();return;
+      }
+    }
+  }
   if(!videoReady){
-    $('videoBarFill').style.width=Math.min(100,t/REVIVE_AT*100)+'%';
-    if(t>=REVIVE_AT){
+    $('videoBarFill').style.width=Math.min(100,watchedSec/REVIVE_AT*100)+'%';
+    if(watchedSec>=REVIVE_AT){
       videoReady=true;
       $('videoBarFill').classList.add('ready');
       $('videoBarFill').style.width='100%';
@@ -2046,7 +2120,7 @@ function tickVideo(){
       $('videoHint').innerHTML='点继续游戏马上复活<br>想看完也行，视频播完会自动复活';
       SFX.power();
     }else{
-      $('countPill').textContent='再看 '+Math.ceil(REVIVE_AT-t)+' 秒可复活';
+      $('countPill').textContent='再看 '+Math.ceil(REVIVE_AT-watchedSec)+' 秒可复活';
     }
   }
 }
@@ -2065,7 +2139,7 @@ function showVideoTap(){
   videoMsgMode='tap';
   $('videoLoading').classList.remove('show');
   $('videoMsgTitle').textContent='点一下播放视频';
-  $('videoMsgSub').textContent='浏览器不让视频自己出声播放，你点一下就好。';
+  $('videoMsgSub').textContent='视频卡住了，你点一下就接着播，看过的秒数都算数。';
   $('videoRetryBtn').textContent='▶ 播放视频';
   $('videoFreeBtn').style.display='none';
   $('videoMsg').classList.add('show');
@@ -2107,22 +2181,47 @@ $('videoFreeBtn').addEventListener('click',function(){if(mode==='video')reviveCa
 $('videoRetryBtn').addEventListener('click',function(){
   if(videoMsgMode==='tap'){
     $('videoMsg').classList.remove('show');$('videoLoading').classList.add('show');
-    var v=$('reviveVideo'),pr=v.play();
-    if(pr&&pr.catch)pr.catch(function(){videoError()});
+    /* 用户亲手点:看门狗重新起算;先按他的声音偏好播,被拦就静音播 */
+    lastProgressWall=performance.now();lastTickWall=performance.now();
+    videoStallRetried=false;
+    var v=$('reviveVideo');
+    v.muted=videoMuted;updateVideoMuteBtn();
+    var pr=v.play();
+    if(pr&&pr.catch)pr.catch(function(){
+      v.muted=true;updateVideoMuteBtn();
+      var pr2=v.play();
+      if(pr2&&pr2.catch)pr2.catch(function(){videoError()});
+    });
   }else startReviveVideo();
 });
 $('videoMute').addEventListener('click',function(){
-  videoMuted=!videoMuted;$('reviveVideo').muted=videoMuted;
-  $('videoMute').textContent=videoMuted?'✕':'♪';
-  $('videoMute').style.opacity=videoMuted?.55:1});
+  var v=$('reviveVideo');
+  if(v.muted){
+    /* 点开声音是真手势:iOS 这时才肯出声;若视频正冻着,顺手把它播起来 */
+    videoMuted=false;v.muted=false;updateVideoMuteBtn();
+    if(mode==='video'&&v.paused&&!v.ended){
+      lastProgressWall=performance.now();videoStallRetried=false;
+      var pr=v.play();
+      if(pr&&pr.catch)pr.catch(function(){showVideoTap()});
+    }
+  }else{
+    videoMuted=true;v.muted=true;updateVideoMuteBtn();
+  }});
 $('switchCatBtn').addEventListener('click',function(){reset();setMode('start')});
 (function(){
   var v=$('reviveVideo');
   v.addEventListener('ended',function(){if(mode==='video'&&!videoFailed)reviveCat()});
   v.addEventListener('error',function(){if(mode==='video'&&v.getAttribute('src'))videoError()});
-  v.addEventListener('waiting',function(){if(mode==='video')$('videoLoading').classList.add('show')});
-  v.addEventListener('playing',function(){$('videoLoading').classList.remove('show')});
-  v.addEventListener('canplay',function(){clearTimeout(videoLoadTimer)});
+  v.addEventListener('waiting',function(){videoBuffering=true;
+    if(mode==='video')$('videoLoading').classList.add('show')});
+  v.addEventListener('stalled',function(){videoBuffering=true});
+  v.addEventListener('playing',function(){
+    videoStarted=true;videoBuffering=false;
+    lastProgressTime=v.currentTime||0;lastProgressWall=performance.now();
+    $('videoLoading').classList.remove('show');
+    tryRestoreVideoSound();
+  });
+  v.addEventListener('canplay',function(){videoBuffering=false;clearTimeout(videoLoadTimer)});
   v.addEventListener('contextmenu',function(e){e.preventDefault()});
   /* 视频上不响应任何手势:没控件、不能拖进度、不能快进 */
   $('videoScreen').addEventListener('touchmove',function(e){e.preventDefault()},{passive:false});
