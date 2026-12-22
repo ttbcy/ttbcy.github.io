@@ -635,13 +635,17 @@
    ============================================================ */
 var COLS=8, ROWS=8, START_TIME=60, REVIVE_TIME=30, WATCH_NEED=20;
 var TARGETS=[16000,26000,38000]; /* 自由模式星级：按模拟的真实得分分布定的，三星得打出连锁和组合技 */
+/* 复活视频优先走 Cloudflare Pages（国内网络更稳），加载失败时自动 fallback 到旧 GitHub Pages 地址 */
 var VIDEOS=[
-  "https://ttbcy.github.io/game-videos/v1.mp4",
-  "https://ttbcy.github.io/game-videos/v2.mp4",
-  "https://ttbcy.github.io/game-videos/v3.mp4",
-  "https://ttbcy.github.io/game-videos/v4.mp4",
-  "https://ttbcy.github.io/game-videos/v5.mp4"
+  "https://game-feedback-52h.pages.dev/game-videos/v1.mp4",
+  "https://game-feedback-52h.pages.dev/game-videos/v2.mp4",
+  "https://game-feedback-52h.pages.dev/game-videos/v3.mp4",
+  "https://game-feedback-52h.pages.dev/game-videos/v4.mp4",
+  "https://game-feedback-52h.pages.dev/game-videos/v5.mp4"
 ];
+function fallbackVideo(src){
+  return src.replace("https://game-feedback-52h.pages.dev","https://ttbcy.github.io");
+}
 function $(id){return document.getElementById(id)}
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
 function rand(n){return Math.floor(Math.random()*n)}
@@ -2166,7 +2170,7 @@ function nextVideo(){
   return lastVideo;
 }
 var vid=$("reviveVideo");
-var vState={active:false,unlocked:false,lastTime:0,failed:0,src:null,
+var vState={active:false,unlocked:false,lastTime:0,failed:0,src:null,triedFallback:false,
   soundTried:false,correcting:false,watchTimer:null,seenTime:0,seenAt:0,retried:false};
 var RING_LEN=97.4;
 
@@ -2237,6 +2241,7 @@ function openVideo(src){
   vState.active=true; vState.unlocked=false; vState.lastTime=0;
   vState.soundTried=false; vState.correcting=false;
   vState.src=src||nextVideo();
+  vState.triedFallback=vState.src.indexOf("game-feedback-52h.pages.dev")===-1;
   state="video";
   show("endOverlay",false);
   show("videoErr",false);
@@ -2321,11 +2326,23 @@ vid.addEventListener("ended",function(){
 });
 vid.addEventListener("error",function(){
   if(!vState.active||!vState.src) return;
+  if(!vState.triedFallback){
+    /* Cloudflare 地址加载失败：同一条视频 fallback 到旧 GitHub Pages 地址 */
+    vState.triedFallback=true;
+    vState.src=fallbackVideo(vState.src);
+    vState.lastTime=0; vState.unlocked=false; vState.soundTried=false;
+    vid.muted=true;
+    vid.src=vState.src; vid.load();
+    playMutedFirst();
+    resetStallWatch();
+    return;
+  }
   vState.failed++;
   if(vState.failed<2){
     /* 换一条再试，玩家不用动手 */
     var src=nextVideo();
-    vState.src=src; vState.lastTime=0; vState.unlocked=false; vState.soundTried=false;
+    vState.src=src; vState.triedFallback=false;
+    vState.lastTime=0; vState.unlocked=false; vState.soundTried=false;
     vid.muted=true;
     vid.src=src; vid.load();
     playMutedFirst();
